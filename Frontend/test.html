@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MediCore API Test</title>
+</head>
+<body>
+    <h2>Add Test Patient</h2>
+    <button onclick="addTestPatient()">
+        Add Patient
+    </button>
+    <p id="result"></p>
+
+    <h2>Add Test Doctor</h2>
+    <button onclick="addTestDoctor()">
+        Add Doctor
+    </button>
+    <p id="doctorResult"></p>
+    <script>
+        async function addTestPatient() {
+            const patient = {
+                name: "Test Patient",
+                age: 25,
+                gender: "Male",
+                disease: "Fever"
+            };
+            try {
+                const response = await fetch(
+                    "http://localhost:5000/api/patients",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(patient)
+                    }
+                );
+                const data = await response.json();
+                document.getElementById("result").textContent = data.message;
+                console.log(data);
+            } catch (error) {
+                console.error(error);
+                document.getElementById("result").textContent = "Error connecting to backend";
+            }
+        }
+
+        async function addTestDoctor() {
+            const doctor = {
+                name: "Dr. Priya Sharma",
+                specialization: "Cardiologist",
+                experience: "8 years"
+            };
+            try {
+                const response = await fetch(
+                    "http://localhost:5000/api/doctors",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(doctor)
+                    }
+                );
+                const data = await response.json();
+                document.getElementById("doctorResult").textContent = data.message;
+                console.log(data);
+            } catch (error) {
+
+            console.error(error);
+
+            document.getElementById("doctorResult").textContent =
+                "Error connecting to backend";
+        }
+    }
+    </script>
+
+</body>
+</html>

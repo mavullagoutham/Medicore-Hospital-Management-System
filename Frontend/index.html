@@ -1,0 +1,7352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCore — Hospital Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0a1628;
+  --navy2: #0f2044;
+  --teal: #00b8a9;
+  --teal2: #00d4c3;
+  --sky: #4fc3f7;
+  --coral: #ff6b6b;
+  --gold: #ffd166;
+  --green: #06d6a0;
+  --glass: rgba(255,255,255,0.06);
+  --glass2: rgba(255,255,255,0.1);
+  --border: rgba(255,255,255,0.1);
+  --text: #e8edf5;
+  --muted: #7a90b0;
+  --card-bg: rgba(15,32,68,0.8);
+  --sidebar-w: 260px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--navy);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ANIMATED BACKGROUND */
+.bg-orbs {
+  position: fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
+}
+.orb {
+  position:absolute; border-radius:50%; filter:blur(80px); opacity:0.15;
+  animation: floatOrb 12s ease-in-out infinite;
+}
+.orb1 { width:500px; height:500px; background:var(--teal); top:-100px; left:-150px; animation-delay:0s; }
+.orb2 { width:400px; height:400px; background:#2563eb; bottom:-100px; right:-100px; animation-delay:-4s; }
+.orb3 { width:300px; height:300px; background:var(--coral); top:40%; left:40%; animation-delay:-8s; opacity:0.08; }
+
+@keyframes floatOrb {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(30px,-40px) scale(1.05); }
+  66% { transform: translate(-20px,30px) scale(0.95); }
+}
+
+/* ═══════════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════════ */
+#loginPage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 10;
+}
+
+.login-container {
+  width: 420px;
+  animation: slideUp 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+
+@keyframes slideUp {
+  from { opacity:0; transform: translateY(40px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+.login-badge {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.login-badge .cross {
+  width: 64px; height: 64px;
+  background: linear-gradient(135deg, var(--teal), var(--sky));
+  border-radius: 18px;
+  display: inline-flex; align-items:center; justify-content:center;
+  font-size: 28px; margin-bottom: 1rem;
+  box-shadow: 0 0 40px rgba(0,184,169,0.4);
+}
+
+.login-badge h1 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: 2rem;
+  background: linear-gradient(135deg, #fff, var(--teal2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.login-badge p { color: var(--muted); font-size: 0.85rem; margin-top:0.3rem; }
+
+.login-card {
+  background: rgba(15,32,68,0.85);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 2.5rem;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+.form-group { margin-bottom: 1.2rem; }
+
+.form-group label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  background: rgba(255,255,255,0.07);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  color: white;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  outline: none;
+}
+
+.form-group input:focus {
+  border-color: var(--teal);
+  background: rgba(0,184,169,0.08);
+  box-shadow: 0 0 0 4px rgba(0,184,169,0.15);
+}
+
+.form-group input::placeholder { color: rgba(255,255,255,0.3); }
+
+.login-btn {
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, var(--teal), #0094ff);
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 0.5rem;
+  letter-spacing: 0.03em;
+  position: relative;
+  overflow: hidden;
+}
+
+.login-btn::after {
+  content:'';
+  position:absolute; inset:0;
+  background: linear-gradient(135deg,rgba(255,255,255,0.15),transparent);
+  opacity:0; transition:0.2s;
+}
+
+.login-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0,184,169,0.4); }
+.login-btn:hover::after { opacity:1; }
+.login-btn:active { transform: translateY(0); }
+
+.login-hint {
+  text-align: center;
+  margin-top: 1.2rem;
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.04);
+  padding: 0.5rem;
+  border-radius: 8px;
+}
+
+.login-hint span { color: var(--teal); }
+
+/* ═══════════════════════════════════════════
+   DASHBOARD LAYOUT
+═══════════════════════════════════════════ */
+#dashboard { display: none; position: relative; z-index: 10; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w);
+  height: 100vh;
+  position: fixed;
+  left: 0; top: 0;
+  background: rgba(10,22,40,0.95);
+  border-right: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  z-index: 100;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  padding: 1.8rem 1.5rem 1.2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logo-icon {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--teal), #2563eb);
+  border-radius: 12px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 18px;
+  box-shadow: 0 0 20px rgba(0,184,169,0.3);
+  flex-shrink: 0;
+}
+
+.logo-text { line-height: 1; }
+.logo-text strong { font-size: 1.1rem; font-weight: 800; color: white; }
+.logo-text span { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+
+.sidebar-nav {
+  flex: 1;
+  padding: 1rem 0.75rem;
+  overflow-y: auto;
+}
+
+.nav-section-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(122,144,176,0.5);
+  padding: 0.8rem 0.75rem 0.4rem;
+}
+
+.nav-btn {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  margin: 2px 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.87rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  text-align: left;
+}
+
+.nav-btn .nav-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 15px;
+  background: rgba(255,255,255,0.05);
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.nav-btn:hover { color: white; background: rgba(255,255,255,0.06); }
+.nav-btn:hover .nav-icon { background: rgba(0,184,169,0.2); }
+
+.nav-btn.active {
+  color: white;
+  background: linear-gradient(135deg, rgba(0,184,169,0.2), rgba(37,99,235,0.15));
+  border: 1px solid rgba(0,184,169,0.2);
+}
+
+.nav-btn.active .nav-icon {
+  background: linear-gradient(135deg, var(--teal), #2563eb);
+  box-shadow: 0 0 12px rgba(0,184,169,0.4);
+}
+
+.sidebar-footer {
+  padding: 1rem 0.75rem;
+  border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 4px;
+}
+
+.theme-btn, .logout-btn {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.87rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.theme-btn:hover { color: var(--gold); background: rgba(255,209,102,0.08); }
+.logout-btn:hover { color: var(--coral); background: rgba(255,107,107,0.08); }
+
+/* =========================================
+   MEDICORE PROFESSIONAL LOADING SCREEN
+   ========================================= */
+
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+
+    z-index: 99999;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(0, 200, 220, 0.08),
+            transparent 45%
+        ),
+        rgba(4, 16, 34, 0.94);
+
+    backdrop-filter: blur(10px);
+
+    animation: overlayFadeIn 0.25s ease;
+}
+
+
+/* Main box */
+
+.loading-box {
+    width: 330px;
+
+    padding: 2.4rem 2rem 2rem;
+
+    text-align: center;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(24, 42, 66, 0.97),
+            rgba(10, 27, 49, 0.97)
+        );
+
+    border: 1px solid rgba(0, 210, 220, 0.25);
+
+    border-radius: 24px;
+
+    box-shadow:
+        0 25px 80px rgba(0, 0, 0, 0.55),
+        0 0 45px rgba(0, 190, 220, 0.08);
+
+    animation: loadingBoxIn 0.45s ease;
+}
+
+
+/* =========================================
+   LOGO
+   ========================================= */
+
+.loading-logo-wrapper {
+    position: relative;
+
+    width: 92px;
+    height: 92px;
+
+    margin: 0 auto 1rem;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+.loading-logo-glow {
+    position: absolute;
+
+    width: 75px;
+    height: 75px;
+
+    border-radius: 50%;
+
+    background: rgba(0, 210, 220, 0.18);
+
+    filter: blur(15px);
+
+    animation: logoGlow 1.8s ease-in-out infinite;
+}
+
+
+.loading-logo {
+    position: relative;
+
+    width: 68px;
+    height: 68px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 18px;
+
+    font-size: 2.4rem;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(0, 190, 210, 0.95),
+            rgba(35, 105, 230, 0.95)
+        );
+
+    border: 1px solid rgba(255,255,255,0.18);
+
+    box-shadow:
+        0 8px 25px rgba(0, 190, 220, 0.25);
+
+    animation: logoFloat 2s ease-in-out infinite;
+}
+
+
+/* =========================================
+   BRAND
+   ========================================= */
+
+.loading-title {
+    margin: 0;
+
+    font-size: 2rem;
+
+    font-weight: 800;
+
+    letter-spacing: -0.5px;
+}
+
+
+.loading-subtitle {
+    margin: 0.15rem 0 1.5rem;
+
+    font-size: 0.65rem;
+
+    letter-spacing: 3px;
+
+    color: var(--muted);
+}
+
+
+/* =========================================
+   STATUS
+   ========================================= */
+
+.loading-status {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    min-height: 25px;
+
+    color: var(--primary);
+
+    font-size: 1rem;
+
+    font-weight: 600;
+
+}
+
+
+.loading-dots {
+    display: inline-flex;
+
+    margin-left: 2px;
+}
+
+
+.loading-dots span {
+
+    animation: loadingDot 1.4s infinite;
+
+    opacity: 0;
+
+}
+
+
+.loading-dots span:nth-child(1) {
+    animation-delay: 0s;
+}
+
+
+.loading-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+
+.loading-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+
+/* =========================================
+   RING
+   ========================================= */
+
+.loading-progress {
+
+    position: relative;
+
+    width: 58px;
+    height: 58px;
+
+    margin: 1.4rem auto 1rem;
+
+}
+
+
+.loading-ring {
+
+    position: absolute;
+
+    inset: 0;
+
+    border-radius: 50%;
+
+    border: 3px solid rgba(255,255,255,0.12);
+
+    border-top-color: var(--primary);
+
+    border-right-color: #2879e8;
+
+    animation: loadingSpin 1s linear infinite;
+
+}
+
+
+.loading-ring-inner {
+
+    position: absolute;
+
+    inset: 8px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: rgba(0, 200, 220, 0.08);
+
+    color: var(--primary);
+
+    font-size: 1.2rem;
+
+    font-weight: 700;
+
+    animation: innerPulse 1.4s ease-in-out infinite;
+
+}
+
+
+/* =========================================
+   FOOTER TEXT
+   ========================================= */
+
+.loading-secure {
+
+    margin: 0;
+
+    font-size: 0.72rem;
+
+    color: var(--muted);
+
+    opacity: 0.8;
+
+}
+
+
+/* =========================================
+   ANIMATIONS
+   ========================================= */
+
+@keyframes overlayFadeIn {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+}
+
+
+@keyframes loadingBoxIn {
+
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+}
+
+
+@keyframes logoFloat {
+
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-5px);
+    }
+
+}
+
+
+@keyframes logoGlow {
+
+    0%, 100% {
+        opacity: 0.45;
+        transform: scale(0.9);
+    }
+
+    50% {
+        opacity: 0.9;
+        transform: scale(1.15);
+    }
+
+}
+
+
+@keyframes loadingSpin {
+
+    to {
+        transform: rotate(360deg);
+    }
+
+}
+
+
+@keyframes innerPulse {
+
+    0%, 100% {
+        transform: scale(0.9);
+        opacity: 0.7;
+    }
+
+    50% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+}
+
+
+@keyframes loadingDot {
+
+    0%, 20% {
+        opacity: 0;
+    }
+
+    40% {
+        opacity: 1;
+    }
+
+    60%, 100% {
+        opacity: 0;
+    }
+
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* MAIN */
+.main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+  padding: 2rem 2.5rem;
+}
+
+/* PAGE HEADER */
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.page-header h2 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: white;
+  line-height: 1;
+}
+
+.page-header p {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 0.4rem;
+}
+
+.header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+/* CLOCK */
+.clock-badge {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  padding: 0.5rem 1rem;
+  border-radius: 100px;
+  font-size: 0.82rem;
+  color: var(--teal2);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* STAT CARDS */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.2rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.5rem;
+  backdrop-filter: blur(12px);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+  animation: fadeInUp 0.5s ease both;
+}
+
+.stat-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 18px 18px 0 0;
+}
+
+.stat-card.c1::before { background: linear-gradient(90deg, var(--teal), var(--sky)); }
+.stat-card.c2::before { background: linear-gradient(90deg, #a855f7, #ec4899); }
+.stat-card.c3::before { background: linear-gradient(90deg, var(--green), #10b981); }
+.stat-card.c4::before { background: linear-gradient(90deg, var(--gold), #fb923c); }
+
+.stat-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 20px;
+  margin-bottom: 1rem;
+}
+
+.stat-card.c1 .stat-icon { background: rgba(0,184,169,0.15); }
+.stat-card.c2 .stat-icon { background: rgba(168,85,247,0.15); }
+.stat-card.c3 .stat-icon { background: rgba(6,214,160,0.15); }
+.stat-card.c4 .stat-icon { background: rgba(255,209,102,0.15); }
+
+.stat-val {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: white;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.3rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* SECTION BOX */
+.box {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2rem;
+  backdrop-filter: blur(12px);
+  animation: fadeInUp 0.4s ease both;
+}
+
+@keyframes fadeInUp {
+  from { opacity:0; transform: translateY(20px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+/* FORM GRID */
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.field { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.field label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.field input, .field select {
+  padding: 0.7rem 0.9rem;
+  background: rgba(255,255,255,0.06);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  color: white;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.88rem;
+  transition: all 0.2s;
+  outline: none;
+}
+
+.field input:focus, .field select:focus {
+  border-color: var(--teal);
+  background: rgba(0,184,169,0.07);
+  box-shadow: 0 0 0 3px rgba(0,184,169,0.12);
+}
+
+.field input::placeholder { color: rgba(255,255,255,0.25); }
+.field select option { background: var(--navy2); color: white; }
+
+.btn-primary {
+  padding: 0.75rem 1.8rem;
+  background: linear-gradient(135deg, var(--teal), #2563eb);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,184,169,0.35); }
+
+/* TABLE */
+.table-wrap {
+  margin-top: 1.5rem;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+thead th {
+  padding: 0.9rem 1rem;
+  background: rgba(0,184,169,0.12);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--teal2);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+tbody td {
+  padding: 0.85rem 1rem;
+  font-size: 0.87rem;
+  color: #cdd8ec;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.15s;
+}
+
+tbody tr:hover td { background: rgba(255,255,255,0.04); }
+tbody tr:last-child td { border-bottom: none; }
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.badge-teal { background: rgba(0,184,169,0.15); color: var(--teal2); }
+.badge-blue { background: rgba(37,99,235,0.15); color: var(--sky); }
+.badge-coral { background: rgba(255,107,107,0.15); color: var(--coral); }
+.badge-green { background: rgba(6,214,160,0.15); color: var(--green); }
+.badge-gold { background: rgba(255,209,102,0.15); color: var(--gold); }
+
+.del-btn {
+  padding: 0.3rem 0.7rem;
+  background: rgba(255,107,107,0.12);
+  border: 1px solid rgba(255,107,107,0.2);
+  border-radius: 7px;
+  color: var(--coral);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.del-btn:hover { background: rgba(255,107,107,0.25); }
+
+/* DIVIDER LINE */
+.section-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 1.5rem 0;
+}
+
+/* BILLING */
+.billing-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.bill-summary {
+  background: rgba(0,184,169,0.08);
+  border: 1px solid rgba(0,184,169,0.2);
+  border-radius: 14px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.bill-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+}
+
+.bill-row.total {
+  border-top: 1px solid rgba(0,184,169,0.2);
+  padding-top: 0.8rem;
+  margin-top: 0.3rem;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--teal2);
+}
+
+/* =========================================
+   PATIENT PAYMENT MODALS
+   ========================================= */
+
+.payment-modal {
+    position: fixed;
+    inset: 0;
+
+    z-index: 100000;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(3, 14, 30, 0.82);
+
+    backdrop-filter: blur(10px);
+
+    animation: paymentFadeIn 0.25s ease;
+}
+
+
+.payment-modal-box {
+    position: relative;
+
+    width: 100%;
+    max-width: 480px;
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    padding: 28px;
+
+    border-radius: 22px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #1b2d45,
+            #101f35
+        );
+
+    border: 1px solid rgba(0, 210, 220, 0.25);
+
+    box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.55),
+        0 0 45px rgba(0, 200, 220, 0.08);
+
+    animation: paymentBoxIn 0.35s ease;
+}
+
+
+.payment-close {
+    position: absolute;
+
+    top: 15px;
+    right: 18px;
+
+    width: 34px;
+    height: 34px;
+
+    border: none;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,0.07);
+
+    color: #fff;
+
+    font-size: 22px;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+
+.payment-close:hover {
+    background: rgba(255,255,255,0.15);
+
+    transform: rotate(90deg);
+}
+
+
+/* Icon */
+
+.payment-modal-icon,
+.confirmation-icon {
+
+    width: 68px;
+    height: 68px;
+
+    margin: 0 auto 14px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 20px;
+
+    font-size: 30px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #08bfc4,
+            #2874e8
+        );
+
+    box-shadow:
+        0 10px 30px rgba(0, 190, 220, 0.22);
+}
+
+
+.payment-modal-box h2 {
+
+    margin: 0;
+
+    text-align: center;
+
+    font-size: 1.6rem;
+
+}
+
+
+.payment-modal-subtitle {
+
+    margin: 7px 0 20px;
+
+    text-align: center;
+
+    color: var(--muted);
+
+    font-size: 0.88rem;
+
+}
+
+
+/* Amount */
+
+.payment-amount {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 15px 17px;
+
+    margin-bottom: 18px;
+
+    border-radius: 13px;
+
+    background: rgba(0, 200, 220, 0.07);
+
+    border: 1px solid rgba(0, 200, 220, 0.15);
+
+}
+
+
+.payment-amount span {
+
+    color: var(--muted);
+
+    font-size: 0.85rem;
+
+}
+
+
+.payment-amount strong {
+
+    color: var(--primary);
+
+    font-size: 1.35rem;
+
+}
+
+
+/* Payment methods */
+
+.payment-methods {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 9px;
+
+}
+
+
+.payment-method {
+
+    width: 100%;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 12px 14px;
+
+    border: 1px solid rgba(255,255,255,0.08);
+
+    border-radius: 12px;
+
+    background: rgba(255,255,255,0.035);
+
+    color: #fff;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+
+}
+
+
+.payment-method:hover {
+
+    background: rgba(255,255,255,0.07);
+
+    transform: translateY(-1px);
+
+}
+
+
+.payment-method.active {
+
+    border-color: rgba(0, 210, 220, 0.55);
+
+    background: rgba(0, 200, 220, 0.10);
+
+}
+
+
+.payment-method-icon {
+
+    width: 38px;
+    height: 38px;
+
+    flex-shrink: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    background: rgba(255,255,255,0.08);
+
+    font-size: 20px;
+
+}
+
+
+.payment-method strong {
+
+    display: block;
+
+    font-size: 0.92rem;
+
+}
+
+
+.payment-method small {
+
+    display: block;
+
+    margin-top: 2px;
+
+    color: var(--muted);
+
+    font-size: 0.72rem;
+
+}
+
+
+.payment-radio {
+
+    margin-left: auto;
+
+    color: var(--primary);
+
+    font-size: 17px;
+
+}
+
+
+/* Details */
+
+.payment-details {
+
+    margin-top: 17px;
+
+}
+
+
+.payment-details label {
+
+    display: block;
+
+    margin-bottom: 7px;
+
+    font-size: 0.78rem;
+
+    color: var(--muted);
+
+}
+
+
+.payment-details input {
+
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 12px 14px;
+
+    border-radius: 10px;
+
+    border: 1px solid rgba(255,255,255,0.1);
+
+    background: rgba(255,255,255,0.05);
+
+    color: #fff;
+
+    outline: none;
+
+}
+
+
+.payment-details input:focus {
+
+    border-color: var(--primary);
+
+    box-shadow:
+        0 0 0 3px rgba(0, 200, 220, 0.08);
+
+}
+
+
+.payment-demo-note {
+
+    display: block;
+
+    margin-top: 7px;
+
+    color: var(--muted);
+
+    font-size: 0.7rem;
+
+}
+
+
+/* Continue */
+
+.payment-continue-btn {
+
+    width: 100%;
+
+    margin-top: 20px;
+
+    padding: 13px;
+
+    border: none;
+
+    border-radius: 10px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #08b9b8,
+            #2872e8
+        );
+
+    color: #fff;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+
+}
+
+
+.payment-continue-btn:hover {
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 8px 25px rgba(30, 130, 230, 0.22);
+
+}
+
+
+/* Confirmation */
+
+.confirmation-icon {
+
+    color: #fff;
+
+    font-size: 32px;
+
+    font-weight: 800;
+
+}
+
+
+.confirmation-details {
+
+    margin-top: 15px;
+
+    border-radius: 13px;
+
+    border: 1px solid rgba(255,255,255,0.08);
+
+    overflow: hidden;
+
+}
+
+
+.confirmation-details div {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 13px 15px;
+
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+
+}
+
+
+.confirmation-details div:last-child {
+
+    border-bottom: none;
+
+}
+
+
+.confirmation-details span {
+
+    color: var(--muted);
+
+    font-size: 0.8rem;
+
+}
+
+
+.confirmation-details strong {
+
+    font-size: 0.85rem;
+
+    text-align: right;
+
+}
+
+
+.confirmation-question {
+
+    margin: 18px 0;
+
+    text-align: center;
+
+    color: var(--muted);
+
+    font-size: 0.85rem;
+
+}
+
+
+.confirmation-buttons {
+
+    display: flex;
+
+    gap: 10px;
+
+}
+
+
+.cancel-payment-btn,
+.confirm-payment-btn {
+
+    flex: 1;
+
+    padding: 12px;
+
+    border-radius: 10px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+}
+
+
+.cancel-payment-btn {
+
+    border: 1px solid rgba(255,255,255,0.12);
+
+    background: rgba(255,255,255,0.05);
+
+    color: #fff;
+
+}
+
+
+.confirm-payment-btn {
+
+    border: none;
+
+    background:
+        linear-gradient(
+            90deg,
+            #08b9b8,
+            #2872e8
+        );
+
+    color: #fff;
+
+}
+
+
+.cancel-payment-btn:hover {
+
+    background: rgba(255,255,255,0.1);
+
+}
+
+
+.confirm-payment-btn:hover {
+
+    transform: translateY(-1px);
+
+}
+
+
+/* Animations */
+
+@keyframes paymentFadeIn {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+}
+
+
+@keyframes paymentBoxIn {
+
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+}
+
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    .payment-modal-box {
+
+        padding: 22px;
+
+        border-radius: 18px;
+
+    }
+
+    .confirmation-buttons {
+
+        flex-direction: column;
+
+    }
+
+}
+
+/* =========================
+   PATIENT HISTORY - MODERN UI
+   ========================= */
+
+.history-section {
+    animation: historyFadeIn 0.4s ease;
+}
+
+@keyframes historyFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.history-section .page-header {
+    margin-bottom: 1.5rem;
+}
+
+.history-section .page-header h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+}
+
+.history-section .page-header p {
+    color: #7f93b2;
+    font-size: 0.95rem;
+}
+
+
+/* Patient selection box */
+.history-section .box {
+    border-radius: 18px;
+    padding: 1.5rem;
+}
+
+
+/* History content */
+#historyPatient,
+#historyAppointments,
+#historyBills {
+    margin-top: 0.5rem;
+}
+
+
+/* Patient information */
+.history-info-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.history-info-item {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+.history-info-item .history-label {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: #7f93b2;
+    margin-bottom: 0.4rem;
+}
+
+.history-info-item .history-value {
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+
+/* Appointment card */
+.history-appointment {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1.1fr 1fr;
+    gap: 20px;
+    align-items: center;
+    padding: 18px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+}
+
+.history-appointment .history-field {
+    min-width: 0;
+}
+
+.history-appointment .history-label {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.history-appointment .history-value {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.history-appointment .status-field {
+    white-space: nowrap;
+}
+
+/* =========================
+   APPOINTMENT HISTORY
+   ========================= */
+
+.history-appointment-card {
+    margin-top: 0.75rem;
+    padding: 1rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.history-appointment-grid {
+    display: grid;
+
+    /* 5 items = 5 columns */
+    grid-template-columns: 1fr 1.2fr 1fr 1fr auto;
+
+    gap: 0.75rem;
+
+    align-items: center;
+}
+
+.history-appointment-item {
+    min-width: 0;
+}
+
+.history-appointment-item span:first-child {
+    display: block;
+    color: #7f93b2;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.25rem;
+}
+
+.history-appointment-item span:last-child {
+    display: block;
+    color: #ffffff;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Keep Confirmed/Pending/Cancelled on one line */
+.history-status {
+    display: inline-block !important;
+    width: fit-content;
+    padding: 0.3rem 0.65rem;
+    border-radius: 20px;
+    background: rgba(0, 210, 190, 0.12);
+    color: #00d2be;
+    font-weight: 600;
+    white-space: nowrap !important;
+}
+
+  .history-status-paid {
+    background: rgba(6, 214, 160, 0.12);
+    color: var(--green);
+  }
+
+  .history-status-unpaid {
+    background: rgba(255, 209, 102, 0.12);
+    color: var(--gold);
+  }
+
+/* Billing */
+.history-bill-card {
+    margin-top: 1rem;
+    padding: 1.2rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.history-bill-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.history-bill-row:last-child {
+    border-bottom: none;
+}
+
+.history-bill-row span:first-child {
+    color: #9aabc4;
+}
+
+.history-bill-row span:last-child {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.history-total {
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(0, 210, 190, 0.25);
+    font-size: 1.15rem;
+}
+
+.history-total span:last-child {
+    color: #00d2be !important;
+    font-size: 1.3rem;
+}
+
+
+/* Section headings */
+.history-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.1rem;
+    margin-bottom: 0.8rem;
+}
+
+/* =========================================
+   LOCATION CARDS
+========================================= */
+
+.location-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.loc-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.2rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.loc-card:hover {
+  background: rgba(0,184,169,0.1);
+  border-color: rgba(0,184,169,0.3);
+  transform: translateY(-2px);
+}
+
+.loc-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    var(--teal),
+    #2563eb
+  );
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.loc-name {
+  font-weight: 600;
+  font-size: 0.87rem;
+}
+
+.loc-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+
+/* =========================================
+   ABOUT
+========================================= */
+
+.about-hero {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(0,184,169,0.1),
+      rgba(37,99,235,0.1)
+    );
+
+  border: 1px solid rgba(0,184,169,0.2);
+  border-radius: 16px;
+
+  padding: 2rem;
+  text-align: center;
+
+  margin-bottom: 1.5rem;
+}
+
+.about-hero h3 {
+  font-family: 'Lora', serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+
+  color: white;
+
+  margin-bottom: 0.5rem;
+}
+
+.about-hero p {
+  color: var(--muted);
+  line-height: 1.7;
+
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.about-features {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(180px, 1fr)
+    );
+
+  gap: 1rem;
+}
+
+.about-feat {
+  background: var(--glass);
+
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  padding: 1.2rem;
+
+  text-align: center;
+}
+
+.about-feat .feat-icon {
+  font-size: 1.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.about-feat h4 {
+  font-size: 0.9rem;
+  font-weight: 700;
+
+  margin-bottom: 0.3rem;
+}
+
+.about-feat p {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+
+/* =========================================
+   CONTACT
+========================================= */
+
+.contact-cards {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(200px, 1fr)
+    );
+
+  gap: 1rem;
+
+  margin-top: 1rem;
+}
+
+.contact-card {
+  background: var(--glass);
+
+  border: 1px solid var(--border);
+  border-radius: 14px;
+
+  padding: 1.5rem;
+
+  display: flex;
+  align-items: center;
+
+  gap: 1rem;
+
+  transition: all 0.2s;
+}
+
+.contact-card:hover {
+  transform: translateY(-3px);
+
+  border-color:
+    rgba(0,184,169,0.35);
+
+  background:
+    rgba(0,184,169,0.08);
+}
+
+.contact-card .c-icon {
+  width: 48px;
+  height: 48px;
+
+  border-radius: 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 20px;
+
+  flex-shrink: 0;
+}
+
+.contact-card h4 {
+  font-size: 0.9rem;
+  font-weight: 700;
+
+  margin-bottom: 0.25rem;
+}
+
+.contact-card p {
+  font-size: 0.78rem;
+  color: var(--muted);
+
+  margin: 0;
+}
+
+/* Mobile */
+
+@media (max-width: 900px) {
+
+    .history-info-grid,
+    .history-appointment-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .history-info-grid,
+    .history-appointment-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* LOCATION CARDS */
+.location-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.loc-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.2rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.loc-card:hover {
+  background: rgba(0,184,169,0.1);
+  border-color: rgba(0,184,169,0.3);
+  transform: translateY(-2px);
+}
+
+.loc-icon {
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--teal), #2563eb);
+  display: flex; align-items:center; justify-content:center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.loc-name { font-weight: 600; font-size: 0.87rem; }
+.loc-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+/* ABOUT */
+.about-hero {
+  background: linear-gradient(135deg, rgba(0,184,169,0.1), rgba(37,99,235,0.1));
+  border: 1px solid rgba(0,184,169,0.2);
+  border-radius: 16px;
+  padding: 2rem;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.about-hero h3 {
+  font-family: 'Lora', serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: white;
+  margin-bottom: 0.5rem;
+}
+
+.about-hero p { color: var(--muted); line-height: 1.7; max-width: 500px; margin: 0 auto; }
+
+.about-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.about-feat {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.2rem;
+  text-align: center;
+}
+
+.about-feat .feat-icon { font-size: 1.8rem; margin-bottom: 0.5rem; }
+.about-feat h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.3rem; }
+.about-feat p { font-size: 0.78rem; color: var(--muted); }
+
+/* CONTACT */
+.contact-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.contact-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.contact-card .c-icon {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 20px;
+}
+
+.contact-card h4 { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.contact-card p { font-size: 0.9rem; font-weight: 600; margin-top: 0.2rem; }
+
+/* EMPTY STATE */
+.empty-state {
+  text-align: center;
+  padding: 3rem;
+  color: var(--muted);
+}
+
+.empty-state .empty-icon { font-size: 3rem; margin-bottom: 0.8rem; opacity: 0.4; }
+.empty-state p { font-size: 0.88rem; }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 2rem; right: 2rem;
+  background: linear-gradient(135deg, var(--teal), #2563eb);
+  color: white;
+  padding: 0.8rem 1.4rem;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  z-index: 9999;
+  box-shadow: 0 8px 30px rgba(0,184,169,0.4);
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* =====================================
+   PAYMENT SUCCESS MODAL
+   ===================================== */
+
+.payment-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+  display: none;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(6px);
+
+    padding: 1rem;
+}
+
+.payment-modal-box {
+    width: 100%;
+    max-width: 430px;
+
+    background: var(--card-bg);
+
+    border: 1px solid var(--border);
+    border-radius: 18px;
+
+    padding: 2rem;
+
+    text-align: center;
+
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.4);
+
+    animation: paymentPopup 0.3s ease;
+}
+
+@keyframes paymentPopup {
+
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+}
+
+.payment-success-icon {
+
+    width: 70px;
+    height: 70px;
+
+    margin: 0 auto 1rem;
+
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(6, 214, 160, 0.15);
+
+    border: 2px solid var(--green);
+
+    color: var(--green);
+
+    font-size: 2.2rem;
+    font-weight: 800;
+
+}
+
+.payment-modal-box h2 {
+
+    color: var(--green);
+
+    margin-bottom: 0.5rem;
+
+}
+
+.payment-modal-box > p {
+
+    color: var(--muted);
+
+    margin-bottom: 1.5rem;
+
+}
+
+.payment-success-details {
+
+    text-align: left;
+
+    border: 1px solid var(--border);
+
+    border-radius: 12px;
+
+    padding: 1rem;
+
+    background: rgba(255,255,255,0.03);
+
+}
+
+.payment-success-details > div {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 1rem;
+
+    padding: 0.65rem 0;
+
+    border-bottom: 1px solid var(--border);
+
+}
+
+.payment-success-details > div:last-child {
+
+    border-bottom: none;
+
+}
+
+.payment-success-details span {
+
+    color: var(--muted);
+
+    font-size: 0.85rem;
+
+}
+
+.payment-success-details strong {
+
+    color: var(--text);
+
+}
+
+.payment-success-details .payment-paid {
+
+    color: var(--green);
+
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+.form-title {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.form-title h2 {
+  font-size: 1.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.form-title p {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.login-card select {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+  font-family: inherit;
+  outline: none;
+}
+
+.login-card select:focus {
+  border-color: var(--teal);
+}
+
+.login-card select option {
+  background: var(--navy2);
+  color: white;
+}
+
+.register-switch {
+  text-align: center;
+  margin-top: 1.2rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.register-switch button {
+  border: none;
+  background: none;
+  color: var(--teal2);
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  margin-left: 4px;
+}
+
+.register-switch button:hover {
+  text-decoration: underline;
+}
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="loginPage">
+  <div class="login-container">
+    <div class="login-badge">
+      <div class="cross">🏥</div>
+      <h1>MediCore HMS</h1>
+      <p>Hospital Management System</p>
+    </div>
+    <!-- LOGIN CARD -->
+    <div class="login-card" id="loginCard">
+
+    <div class="form-title">
+      <h2>Welcome Back</h2>
+      <p>Sign in to continue to MediCore</p>
+    </div>
+
+    <div class="form-group">
+      <label>Email Address</label>
+      <input id="email" type="email" placeholder="Enter your email">
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <input id="password" type="password" placeholder="Enter your password">
+    </div>
+
+    <button class="login-btn" onclick="login()"> Sign In </button>
+
+    <div class="register-switch">
+      New to MediCore?
+      <button onclick="showRegister()">Create Account</button>
+    </div>
+
+  </div>
+
+  <!-- REGISTER CARD -->
+  <div class="login-card" id="registerCard" style="display:none;">
+
+    <div class="form-title">
+      <h2>Create Account</h2>
+      <p>Join MediCore Hospital Management System</p>
+    </div>
+
+    <div class="field">
+      <label>Full Name</label>
+      <input type="text" id="registerName" placeholder="Enter full name" required>
+    </div>
+
+    <div class="field">
+      <label>Age</label>
+      <input type="number" id="registerAge" placeholder="Enter age" min="1" max="120" required>
+    </div>
+
+    <div class="field">
+      <label>Gender</label>
+      <select id="registerGender" required>
+          <option value="">Select Gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="registerEmail" placeholder="Enter email" required>
+    </div>
+
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="registerPassword" placeholder="Create password" required>
+    </div>
+
+    <div class="field">
+        <label>Role</label>
+        <select id="registerRole" required>
+            <option value="">Select Role</option>
+            <option value="patient">Patient</option>
+            <option value="doctor">Doctor</option>
+        </select>
+    </div>
+
+    <button class="login-btn" onclick="registerUser()"> Create Account </button>
+
+    <div class="register-switch">
+      Already have an account?
+      <button onclick="showLogin()">Sign In</button>
+    </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ DASHBOARD ══════════════ -->
+<div id="dashboard">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon">🏥</div>
+        <div class="logo-text">
+          <strong>MediCore</strong>
+          <span>City Hospital</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <button id="navDashboard" class="nav-btn active" onclick="show('homeBox',this)">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button id="navPatients" class="nav-btn" onclick="show('patientBox',this)">
+        <span class="nav-icon">🧑‍⚕️</span> Patients
+      </button>
+      <button id="navDoctors" class="nav-btn" onclick="show('doctorBox',this)">
+        <span class="nav-icon">🩺</span> Doctors
+      </button>
+      <button id="navAppointments" class="nav-btn" onclick="show('appointBox',this)">
+        <span class="nav-icon">📅</span> Appointments
+      </button>
+      <button id="navBilling" class="nav-btn" onclick="show('billingBox',this)">
+        <span class="nav-icon">💳</span> Billing
+      </button>
+      <button id="navHistory" class="nav-btn" onclick="openHistory(this)">
+        <span class="nav-icon">📋</span> History
+      </button>
+
+      <div class="nav-section-label">Info</div>
+      <button class="nav-btn" onclick="show('locationBox',this)">
+        <span class="nav-icon">📍</span> Locations
+      </button>
+      <button class="nav-btn" onclick="show('aboutBox',this)">
+        <span class="nav-icon">ℹ️</span> About
+      </button>
+      <button class="nav-btn" onclick="show('contactBox',this)">
+        <span class="nav-icon">📞</span> Contact
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="theme-btn" onclick="darkMode()">🌙 &nbsp; Toggle Theme</button>
+      <button class="logout-btn" onclick="logout()">🚪 &nbsp; Logout</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- HOME -->
+    <div id="homeBox">
+      <div class="header-row page-header">
+        <div>
+          <h2>Dashboard Overview</h2>
+          <p>Welcome back, Administrator</p>
+        </div>
+        <div class="clock-badge">🕐 &nbsp;<span id="time">--:--:--</span></div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card c1" style="animation-delay:0.05s">
+          <div class="stat-icon">👥</div>
+          <div class="stat-val" id="pCount">0</div>
+          <div class="stat-label">Total Patients</div>
+        </div>
+        <div class="stat-card c2" style="animation-delay:0.1s">
+          <div class="stat-icon">🩺</div>
+          <div class="stat-val" id="dCount">0</div>
+          <div class="stat-label">Doctors</div>
+        </div>
+        <div class="stat-card c3">
+          <div class="stat-icon">📅</div>
+          <div class="stat-val" id="aCount">0</div>
+          <div class="stat-label">Today's Appointments</div>
+        </div>
+        <div class="stat-card c3">
+          <div class="stat-icon">🗓️</div>
+          <div class="stat-val" id="upcomingCount">0</div>
+          <div class="stat-label">Upcoming Appointments</div>
+        </div>
+        <div class="stat-card c4" style="animation-delay:0.2s">
+          <div class="stat-icon">💳</div>
+          <div class="stat-val">₹<span id="totalRev">0</span></div>
+          <div class="stat-label">Total Billed</div>
+        </div>
+      </div>
+
+      <!-- UPCOMING APPOINTMENTS -->
+      <div class="box" style="margin-top:1.5rem;">
+
+      <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        margin-bottom:1rem;
+      ">
+
+      <div>
+        <h3 style="
+          font-size:1rem;
+          font-weight:700;
+          color:white;
+          margin-bottom:0.2rem;
+        ">
+        📅 Upcoming Appointments
+        </h3>
+
+        <p style="
+          font-size:0.75rem;
+          color:var(--muted);
+          margin-top:0.25rem;
+        ">
+        Scheduled appointments for the next 2 months
+        </p>
+      </div>
+
+      <span
+        id="upcomingCountLabel"
+        style="
+          background:rgba(0,184,169,0.12);
+          color:var(--teal2);
+          padding:0.4rem 0.7rem;
+          border-radius:20px;
+          font-size:0.75rem;
+          font-weight:600;
+        "
+        >
+        0 Upcoming
+      </span>
+
+    </div>
+
+    <div style="overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse;">
+      <thead>
+        <tr>
+          <th style="text-align:left;padding:0.8rem;">
+            Patient
+          </th>
+
+          <th style="text-align:left;padding:0.8rem;">
+            Doctor
+          </th>
+
+          <th style="text-align:left;padding:0.8rem;">
+            Date
+          </th>
+
+          <th style="text-align:left;padding:0.8rem;">
+            Time
+          </th>
+
+          <th style="text-align:left;padding:0.8rem;">
+            Status
+          </th>
+        </tr>
+      </thead>
+
+      <tbody id="upcomingAppointmentList">
+        <tr>
+          <td
+            colspan="5"
+            style="
+              text-align:center;
+              padding:2rem;
+              color:var(--muted);
+            "
+          >
+            Loading appointments...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+      <div class="box">
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;color:white;">System Highlights</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
+          <div style="background:rgba(0,184,169,0.07);border:1px solid rgba(0,184,169,0.15);border-radius:12px;padding:1rem;">
+            <div style="font-size:1.5rem;margin-bottom:0.4rem;">🔒</div>
+            <div style="font-size:0.82rem;font-weight:600;color:white;">Secure Login</div>
+            <div style="font-size:0.75rem;color:var(--muted);margin-top:0.2rem;">Role-based access control</div>
+          </div>
+          <div style="background:rgba(168,85,247,0.07);border:1px solid rgba(168,85,247,0.15);border-radius:12px;padding:1rem;">
+            <div style="font-size:1.5rem;margin-bottom:0.4rem;">📊</div>
+            <div style="font-size:0.82rem;font-weight:600;color:white;">Live Analytics</div>
+            <div style="font-size:0.75rem;color:var(--muted);margin-top:0.2rem;">Real-time stats tracking</div>
+          </div>
+          <div style="background:rgba(6,214,160,0.07);border:1px solid rgba(6,214,160,0.15);border-radius:12px;padding:1rem;">
+            <div style="font-size:1.5rem;margin-bottom:0.4rem;">🗓️</div>
+            <div style="font-size:0.82rem;font-weight:600;color:white;">Smart Scheduling</div>
+            <div style="font-size:0.75rem;color:var(--muted);margin-top:0.2rem;">Doctor–patient appointments</div>
+          </div>
+          <div style="background:rgba(255,209,102,0.07);border:1px solid rgba(255,209,102,0.15);border-radius:12px;padding:1rem;">
+            <div style="font-size:1.5rem;margin-bottom:0.4rem;">💰</div>
+            <div style="font-size:0.82rem;font-weight:600;color:white;">Billing Engine</div>
+            <div style="font-size:0.75rem;color:var(--muted);margin-top:0.2rem;">Automatic bill generation</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENTS -->
+    <div id="patientBox" style="display:none">
+      <div class="page-header">
+        <h2>Patient Records</h2>
+        <p>Add and manage patient information</p>
+      </div>
+      <div class="box">
+        <h3 style="font-size:0.9rem;font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:1rem;">Register New Patient</h3>
+        <div class="form-row">
+          <div class="field"><label>Full Name</label><input id="pname" placeholder="e.g. Ravi Kumar"></div>
+          <div class="field"><label>Age</label><input id="page" type="number" min="1" max="120" step="1" placeholder="25"></div>
+          <div class="field">
+            <label>Gender</label>
+            <select id="pgender">
+              <option value="">Select Gender</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field"><label>Diagnosis / Disease</label><input id="pdisease" placeholder="e.g. Hypertension"></div>
+        </div>
+        <button class="btn-primary" onclick="addPatient()">＋ &nbsp;Add Patient</button>
+
+        <div class="section-divider"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Name</th><th>Age</th><th>Gender</th><th>Diagnosis</th><th>Action</th>
+            </tr></thead>
+            <tbody id="plist"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">👥</div><p>No patients registered yet</p></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCTORS -->
+    <div id="doctorBox" style="display:none">
+      <div class="page-header">
+        <h2>Doctor Profiles</h2>
+        <p>Manage the medical staff directory</p>
+      </div>
+      <div class="box">
+        <h3 style="font-size:0.9rem;font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:1rem;">Add New Doctor</h3>
+        <div class="form-row">
+          <div class="field"><label>Full Name</label><input id="dname" placeholder="Dr. Priya Sharma" maxlength="50"></div>
+          <div class="field"><label>Specialization</label><input id="dspec" placeholder="Cardiology"></div>
+          <div class="field"><label>Experience</label><input id="dexp" placeholder="8 years"></div>
+        </div>
+        <button class="btn-primary" onclick="addDoctor()">＋ &nbsp;Add Doctor</button>
+
+        <div class="section-divider"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Name</th><th>Specialization</th><th>Experience</th><th>Action</th>
+            </tr></thead>
+            <tbody id="dlist"><tr><td colspan="4"><div class="empty-state"><div class="empty-icon">🩺</div><p>No doctors added yet</p></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- APPOINTMENTS -->
+    <div id="appointBox" style="display:none">
+      <div class="page-header">
+        <h2>Appointments</h2>
+        <p>Schedule and manage patient–doctor appointments</p>
+      </div>
+      <div class="box">
+        <h3 style="font-size:0.9rem;font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:1rem;">Book New Appointment</h3>
+        <div class="form-row">
+          <div class="field" id="appointmentPatientField">
+            <label>Patient</label>
+            <select id="pselect"> <option value="">Select Patient</option> </select>
+          </div>
+          <div class="field"><label>Doctor</label><select id="dselect"><option value="">Select Doctor</option></select></div>
+          <div class="field"><label>Date</label><input type="date" id="adate"></div>
+          <div class="field"><label>Time</label><input type="time" id="atime"></div>
+        </div>
+        <button class="btn-primary" onclick="addAppointment()">📅 &nbsp;Book Appointment</button>
+
+        <div class="section-divider"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th>
+            </tr></thead>
+            <tbody id="alist"><tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📅</div><p>No appointments scheduled</p></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+<!-- ===================================== -->
+<!-- BILLING -->
+<!-- ===================================== -->
+
+    <div id="billingBox" style="display:none">
+
+        <div class="page-header">
+
+            <h2>Billing & Invoices</h2>
+
+            <p id="billingSubtitle">
+                Manage hospital billing and payments
+            </p>
+
+        </div>
+
+
+        <!-- ================================= -->
+        <!-- ADMIN BILLING -->
+        <!-- ================================= -->
+
+        <div id="adminBillingView"
+            style="display:none;">
+
+            <div class="billing-grid">
+
+                <!-- BILL GENERATION -->
+
+                <div class="box">
+
+                    <h3 style="
+                        font-size:0.9rem;
+                        font-weight:700;
+                        color:var(--teal2);
+                        text-transform:uppercase;
+                        letter-spacing:0.06em;
+                        margin-bottom:1.2rem;
+                    ">
+                        Generate Patient Bill
+                    </h3>
+
+
+                    <div class="field"
+                        style="margin-bottom:1rem;">
+
+                        <label>
+                            Select Patient
+                        </label>
+
+                        <select id="billPatient"
+                                onchange="showBillingPatientDetails()">
+
+                            <option value="">
+                                Select Patient
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- PATIENT DETAILS -->
+
+                    <div id="billingPatientDetails"
+                        style="
+                            display:none;
+                            margin-bottom:1rem;
+                            padding:1rem;
+                            border:1px solid var(--border);
+                            border-radius:12px;
+                        ">
+
+                        <div style="
+                            color:var(--teal2);
+                            font-weight:700;
+                            margin-bottom:0.7rem;
+                        ">
+                            👤 Patient Details
+                        </div>
+
+                        <div id="billingPatientInfo">
+                        </div>
+
+                    </div>
+
+
+                    <div class="field"
+                        style="margin-bottom:1rem;">
+
+                        <label>
+                            Consultation Fee (₹)
+                        </label>
+
+                        <input
+                            id="consultFee"
+                            type="number"
+                            min="0"
+                            placeholder="500"
+                        >
+
+                    </div>
+
+
+                    <div class="field"
+                        style="margin-bottom:1rem;">
+
+                        <label>
+                            Medicine Fee (₹)
+                        </label>
+
+                        <input
+                            id="medicineFee"
+                            type="number"
+                            min="0"
+                            placeholder="1200"
+                        >
+
+                    </div>
+
+
+                    <div class="field"
+                        style="margin-bottom:1.2rem;">
+
+                        <label>
+                            Lab Test Fee (₹)
+                        </label>
+
+                        <input
+                            id="testFee"
+                            type="number"
+                            min="0"
+                            placeholder="800"
+                        >
+
+                    </div>
+
+
+                    <button
+                        class="btn-primary"
+                        style="
+                            width:100%;
+                            justify-content:center;
+                        "
+                        onclick="generateBill()">
+
+                        ⚡ Generate Bill
+
+                    </button>
+
+                </div>
+
+
+                <!-- BILL SUMMARY -->
+
+                <div class="bill-summary">
+
+                    <h3 style="
+                        font-size:0.9rem;
+                        font-weight:700;
+                        color:var(--teal2);
+                        text-transform:uppercase;
+                        letter-spacing:0.06em;
+                        margin-bottom:1rem;
+                    ">
+                        Bill Summary
+                    </h3>
+
+
+                    <div class="bill-row">
+                        <span>Consultation</span>
+                        <span id="b1">₹ 0</span>
+                    </div>
+
+
+                    <div class="bill-row">
+                        <span>Medicines</span>
+                        <span id="b2">₹ 0</span>
+                    </div>
+
+
+                    <div class="bill-row">
+                        <span>Lab Tests</span>
+                        <span id="b3">₹ 0</span>
+                    </div>
+
+
+                    <div class="bill-row total">
+
+                        <span>
+                            Total Amount
+                        </span>
+
+                        <span>
+                            ₹ <span id="billTotal">0</span>
+                        </span>
+
+                    </div>
+
+
+                    <div style="
+                        margin-top:auto;
+                        padding-top:1rem;
+                        font-size:0.72rem;
+                        color:var(--muted);
+                    ">
+
+                        Generated:
+                        <span id="billTime">—</span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================= -->
+        <!-- DOCTOR BILLING -->
+        <!-- ================================= -->
+
+        <div id="doctorBillingView"
+            style="display:none;">
+
+            <div class="box">
+
+                <h3 style="
+                    font-size:0.9rem;
+                    font-weight:700;
+                    color:var(--teal2);
+                    text-transform:uppercase;
+                    letter-spacing:0.06em;
+                    margin-bottom:1rem;
+                ">
+                    Generate & View Patient Bills
+                </h3>
+
+
+                <div class="field"
+                    style="margin-bottom:1rem;">
+
+                    <label>
+                        Select Patient
+                    </label>
+
+                    <select
+                        id="doctorBillPatient"
+                        onchange="showDoctorBillingPatientDetails()">
+
+                        <option value="">
+                            Select Patient
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div id="doctorBillingPatientDetails"
+                    style="
+                        display:none;
+                        margin-bottom:1rem;
+                        padding:1rem;
+                        border:1px solid var(--border);
+                        border-radius:12px;
+                    ">
+
+                    <div style="
+                        color:var(--teal2);
+                        font-weight:700;
+                        margin-bottom:0.7rem;
+                    ">
+                        👤 Patient Details
+                    </div>
+
+                    <div id="doctorBillingPatientInfo">
+                    </div>
+
+                </div>
+
+
+                <div class="form-row">
+
+                    <div class="field">
+
+                        <label>
+                            Consultation Fee (₹)
+                        </label>
+
+                        <input
+                            id="doctorConsultFee"
+                            type="number"
+                            min="0"
+                            placeholder="500"
+                        >
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>
+                            Medicine Fee (₹)
+                        </label>
+
+                        <input
+                            id="doctorMedicineFee"
+                            type="number"
+                            min="0"
+                            placeholder="1200"
+                        >
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>
+                            Lab Test Fee (₹)
+                        </label>
+
+                        <input
+                            id="doctorTestFee"
+                            type="number"
+                            min="0"
+                            placeholder="800"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    class="btn-primary"
+                    style="margin-top:1rem;"
+                    onclick="generateDoctorBill()">
+
+                    ⚡ Generate Bill
+
+                </button>
+
+            </div>
+
+
+            <!-- DOCTOR BILL LIST -->
+
+            <div class="box"
+                style="margin-top:1.5rem;">
+
+                <h3 style="
+                    font-size:0.9rem;
+                    font-weight:700;
+                    color:var(--teal2);
+                    text-transform:uppercase;
+                    letter-spacing:0.06em;
+                    margin-bottom:1rem;
+                ">
+                    Billing Records
+                </h3>
+
+
+                <div id="doctorBillsList">
+
+                    <p style="color:var(--muted);">
+                        Loading billing records...
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================= -->
+        <!-- PATIENT BILLING -->
+        <!-- ================================= -->
+
+        <div id="patientBillingView"
+            style="display:none;">
+
+            <div class="box">
+
+                <h3 style="
+                    font-size:0.9rem;
+                    font-weight:700;
+                    color:var(--teal2);
+                    text-transform:uppercase;
+                    letter-spacing:0.06em;
+                    margin-bottom:1rem;
+                ">
+                    💳 My Bills & Payments
+                </h3>
+
+
+                <div id="patientBillingProfile"
+                    style="
+                        margin-bottom:1.5rem;
+                        padding:1rem;
+                        border:1px solid var(--border);
+                        border-radius:12px;
+                    ">
+
+                    Loading patient details...
+
+                </div>
+
+
+                <div id="patientBillsList">
+
+                    <p style="color:var(--muted);">
+                        Loading your bills...
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- PATIENT HISTORY -->
+    <div class="history-section" id="patientHistory" style="display:none;">
+
+      <div class="page-header">
+        <h2>Patient History</h2>
+        <p>View complete patient information, appointments and billing history</p>
+      </div>
+
+      <div id="historyPatientSelector"
+        class="box"
+        style="margin-bottom:1.5rem;">
+
+        <div class="field">
+
+          <label>Select Patient</label>
+
+          <select id="historyPatientSelect">
+            <option value="">
+              Select Patient
+            </option>
+          </select>
+
+        </div>
+
+        <button
+          class="btn-primary"
+          onclick="loadSelectedPatientHistory()">
+
+          📋 View Patient History
+
+        </button>
+
+      </div>
+
+      <div class="box">
+        <h3 style="color:var(--teal2); margin-bottom:1rem;"> 👤 Patient Details </h3>
+      <div id="historyPatient">
+        <p>Select a patient to view history.</p>
+      </div>
+
+      <hr style="margin:1.5rem 0; opacity:0.15;">
+
+      <h3 style="color:var(--teal2); margin-bottom:1rem;"> 📅 Appointment History </h3>
+
+      <div id="historyAppointments">
+        <p>No patient selected.</p>
+      </div>
+
+      <hr style="margin:1.5rem 0; opacity:0.15;">
+
+      <h3 style="color:var(--teal2); margin-bottom:1rem;"> 💳 Billing History </h3>
+
+      <div id="historyBills">
+        <p>No patient selected.</p>
+      </div>
+
+    </div>
+    </div>
+
+    <!-- LOCATIONS -->
+    <div id="locationBox" style="display:none">
+      <div class="page-header">
+        <h2>Hospital Locations</h2>
+        <p>Click any hospital to view on Google Maps</p>
+      </div>
+      <div class="location-grid">
+        <div class="loc-card" onclick="openMap('Apollo Hospital Hyderabad')">
+          <div class="loc-icon">🏥</div>
+          <div><div class="loc-name">Apollo Hospital</div><div class="loc-sub">Hyderabad, TS</div></div>
+        </div>
+        <div class="loc-card" onclick="openMap('AIIMS Delhi')">
+          <div class="loc-icon">🏥</div>
+          <div><div class="loc-name">AIIMS Delhi</div><div class="loc-sub">New Delhi</div></div>
+        </div>
+        <div class="loc-card" onclick="openMap('Yashoda Hospital Hyderabad')">
+          <div class="loc-icon">🏥</div>
+          <div><div class="loc-name">Yashoda Hospital</div><div class="loc-sub">Hyderabad, TS</div></div>
+        </div>
+        <div class="loc-card" onclick="openMap('CMC Vellore')">
+          <div class="loc-icon">🏥</div>
+          <div><div class="loc-name">CMC Vellore</div><div class="loc-sub">Tamil Nadu</div></div>
+        </div>
+        <div class="loc-card" onclick="openMap('KIMS Hospital Hyderabad')">
+          <div class="loc-icon">🏥</div>
+          <div><div class="loc-name">KIMS Hospital</div><div class="loc-sub">Hyderabad, TS</div></div>
+        </div>
+        <div class="loc-card" onclick="openMap('Fortis Hospital Bangalore')">
+          <div class="loc-icon">🏥</div>
+          <div><div class="loc-name">Fortis Hospital</div><div class="loc-sub">Bangalore, KA</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <div id="aboutBox" style="display:none">
+      <div class="page-header"><h2>About MediCore</h2></div>
+      <div class="about-hero">
+        <h3>Transforming Healthcare Management</h3>
+        <p>MediCore HMS is a comprehensive hospital management platform that streamlines patient care, doctor coordination, appointment scheduling, and billing — all in one elegant dashboard.</p>
+      </div>
+      <div class="about-features">
+        <div class="about-feat"><div class="feat-icon">🏥</div><h4>Patient Management</h4><p>Register & track all patient records</p></div>
+        <div class="about-feat"><div class="feat-icon">🩺</div><h4>Doctor Directory</h4><p>Complete staff profile management</p></div>
+        <div class="about-feat"><div class="feat-icon">📅</div><h4>Appointments</h4><p>Smart scheduling & tracking</p></div>
+        <div class="about-feat"><div class="feat-icon">💳</div><h4>Auto Billing</h4><p>Instant invoice generation</p></div>
+        <div class="about-feat"><div class="feat-icon">📍</div><h4>Locations</h4><p>Maps integration for all branches</p></div>
+        <div class="about-feat"><div class="feat-icon">🌙</div><h4>Dark Mode</h4><p>Beautiful adaptive interface</p></div>
+      </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div id="contactBox" style="display:none">
+      <div class="page-header"><h2>Contact Us</h2></div>
+      <div class="contact-cards">
+        <div class="contact-card">
+          <div class="c-icon" style="background:rgba(0,184,169,0.15);">📧</div>
+          <div><h4>Email</h4><p>support@medicore.com</p></div>
+        </div>
+        <div class="contact-card">
+          <div class="c-icon" style="background:rgba(37,99,235,0.15);">📞</div>
+          <div><h4>Phone</h4><p>+91 98765 43210</p></div>
+        </div>
+        <div class="contact-card">
+          <div class="c-icon" style="background:rgba(168,85,247,0.15);">📍</div>
+          <div><h4>Address</h4><p>City Hospital, Hyderabad</p></div>
+        </div>
+        <div class="contact-card">
+          <div class="c-icon" style="background:rgba(255,209,102,0.15);">🌐</div>
+          <div><h4>Website</h4><p>www.medicore.com</p></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+<!-- PAYMENT SUCCESS MODAL -->
+<div id="paymentSuccessModal"
+     class="payment-modal"
+     style="display:none;">
+
+    <div class="payment-modal-box">
+
+        <div class="payment-success-icon">
+            ✓
+        </div>
+
+        <h2>Payment Successful</h2>
+
+        <p id="paymentSuccessMessage">
+            Your bill has been paid successfully.
+        </p>
+
+        <div class="payment-success-details">
+
+            <div>
+                <span>Amount Paid</span>
+                <strong id="paidAmount">
+                    ₹0
+                </strong>
+            </div>
+
+            <div>
+                <span>Payment Status</span>
+                <strong class="payment-paid">
+                    PAID
+                </strong>
+            </div>
+
+            <div>
+                <span>Paid On</span>
+                <strong id="paidDate">
+                    —
+                </strong>
+            </div>
+
+        </div>
+
+        <button
+            class="btn-primary"
+            style="
+                width:100%;
+                justify-content:center;
+                margin-top:1.2rem;
+            "
+            onclick="closePaymentSuccess()">
+
+            ✓ Done
+
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+let patients=[], doctors=[], appointments=[], totalBilled=0;
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+let currentUser = null;
+
+function authFetch(url, options = {}) {
+
+  if (!currentUser) {
+    showToast("❌ Please login first");
+    return Promise.reject(new Error("User not logged in"));
+  }
+
+  options.headers = {
+    ...(options.headers || {}),
+    "user-id": currentUser.id
+  };
+
+  return fetch(url, options);
+}
+
+async function login() {
+
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  if (!email || !password) {
+    showToast('⚠️ Please enter email and password');
+    return;
+  }
+
+  try {
+
+    showLoading("Signing in...", 1600);
+
+    const response = await fetch(
+      'http://localhost:5000/api/auth/login',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          email,
+          password
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      hideLoading();
+      showToast('❌ ' + data.message);
+      return;
+    }
+
+    currentUser = data.user;
+
+    localStorage.setItem(
+        "loggedIn",
+        "true"
+    );
+
+    localStorage.setItem(
+      "currentUser",
+      JSON.stringify(data.user)
+    );
+
+    setTimeout(async () => {
+
+    hideLoading();
+
+    document.getElementById('loginPage').style.display = 'none';
+
+    document.getElementById('dashboard').style.display = 'block';
+
+    updateUserInterface();
+
+    loadDashboard();
+
+    // =====================================
+    // LOAD PATIENTS
+    // =====================================
+
+    if (
+        currentUser.role === "admin" ||
+        currentUser.role === "doctor"
+      ) {        await loadPatients();    }
+
+      // =====================================
+      // LOAD DOCTORS
+      // =====================================
+
+      await loadDoctors();
+
+      // =====================================
+      // UPDATE APPOINTMENT UI
+      // =====================================
+
+      updateAppointmentUI();
+
+      // =====================================
+      // LOAD APPOINTMENTS
+      // =====================================
+
+      await loadAppointments();
+
+      showToast(
+          '✅ Welcome back, ' + currentUser.name
+      );
+
+      }, 1600);
+    } catch (error) {
+
+    hideLoading();
+
+    console.error("Login error:", error);
+
+    showToast('❌ Cannot connect to backend');
+  }
+}
+
+function showRegister() {
+
+  document.getElementById('loginCard').style.display = 'none';
+
+  document.getElementById('registerCard').style.display = 'block';
+}
+
+
+function showLogin() {
+
+  document.getElementById('registerCard').style.display = 'none';
+
+  document.getElementById('loginCard').style.display = 'block';
+}
+
+
+async function registerUser() {
+
+  const name = document.getElementById('registerName').value.trim();
+
+  const email = document.getElementById('registerEmail').value.trim();
+
+  const password = document.getElementById('registerPassword').value;
+
+  const role = document.getElementById('registerRole').value;
+
+  const ageInput = document.getElementById("registerAge").value;
+  const age = Number(ageInput);
+
+  const gender = document.getElementById("registerGender").value;
+
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!name || !email || !password || !role || !ageInput || !gender) {
+
+    showToast('⚠️ Please fill all registration fields');
+
+    return;
+  }
+
+  if (!emailPattern.test(email)) {
+      showToast("❌ Please enter a valid email address");
+      return;
+  }
+
+  if(password.length < 6) {
+      showToast("❌ Password must be at least 6 characters long");
+      return;
+  }  
+
+  if (!Number.isInteger(age) || age < 1 || age > 120) {
+    showToast("❌ Please enter a valid age between 1 and 120");
+    return;
+  }
+
+  if(name.length < 2 || name.length > 50|| name.includes("<") || /\d/.test(name) || name.includes(">")) {
+      showToast("❌ Name must be proper format");
+      return;
+  }
+
+  try {
+
+    showLoading("Creating account...", 1600);
+
+    const response = await fetch(
+      'http://localhost:5000/api/auth/register',
+      {
+        method: 'POST',
+
+        headers: {
+          'Content-Type': 'application/json'
+        },
+
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+          role,
+          age,
+          gender
+        })
+      }
+    );
+
+
+    const data = await response.json();
+
+
+    if (!response.ok) {
+
+      hideLoading();
+
+      showToast('❌ ' + data.message);
+
+      return;
+    }
+
+
+    setTimeout(() => {
+
+      hideLoading();
+
+      showToast('✅ Account created successfully');
+
+      document.getElementById('registerName').value = '';
+      document.getElementById('registerEmail').value = '';
+      document.getElementById('registerPassword').value = '';
+      document.getElementById('registerRole').value = '';
+      document.getElementById('registerAge').value = '';
+      document.getElementById('registerGender').value = '';
+
+      showLogin();
+
+      document.getElementById('email').value = email;
+
+    }, 1600);
+
+
+  } catch (error) {
+
+    hideLoading();
+
+    console.error("Registration error:", error);
+
+    showToast('❌ Cannot connect to backend');
+  }
+}
+
+function logout() {
+
+    if (
+        !confirm(
+            "Are you sure you want to logout?"
+        )
+    ) {
+        return;
+    }
+
+    // Close any payment popup that may still be open
+    const paymentMethodModal =
+        document.getElementById("paymentMethodModal");
+
+    const paymentConfirmModal =
+        document.getElementById("paymentConfirmModal");
+
+    const paymentSuccessModal =
+      document.getElementById("paymentSuccessModal");
+
+    if (paymentMethodModal) {
+        paymentMethodModal.style.display = "none";
+    }
+
+    if (paymentConfirmModal) {
+        paymentConfirmModal.style.display = "none";
+    }
+
+    if (paymentSuccessModal) {
+      paymentSuccessModal.style.display = "none";
+    }
+
+    // Clear payment state
+    selectedBillId = null;
+    selectedBillAmount = 0;
+    selectedPaymentMethod = "UPI";
+    selectedPaymentDetails = "";
+
+    // Show logout loading screen
+    showLoading(
+        "Signing out...",
+        1600
+    );
+
+    setTimeout(() => {
+
+        localStorage.removeItem("loggedIn");
+        localStorage.removeItem("currentUser");
+
+        currentUser = null;
+
+        location.reload();
+
+    }, 1600);
+}
+
+function checkLogin() {
+
+    const loggedIn =
+        localStorage.getItem("loggedIn");
+
+    const savedUser =
+        localStorage.getItem("currentUser");
+
+
+    // =====================================
+    // NOT LOGGED IN
+    // =====================================
+
+    if (loggedIn !== "true" || !savedUser) {
+
+        document.getElementById(
+            'loginPage'
+        ).style.display = 'flex';
+
+        document.getElementById(
+            'dashboard'
+        ).style.display = 'none';
+
+        return;
+    }
+
+
+    // =====================================
+    // RESTORE USER
+    // =====================================
+
+    try {
+
+        currentUser =
+            JSON.parse(savedUser);
+
+        if (!currentUser || !currentUser.id) {
+
+            throw new Error(
+                "Invalid saved user"
+            );
+        }
+
+
+        // Show dashboard
+
+        document.getElementById(
+            'loginPage'
+        ).style.display = 'none';
+
+        document.getElementById(
+            'dashboard'
+        ).style.display = 'block';
+
+
+        // =====================================
+        // APPLY ROLE UI
+        // =====================================
+
+        updateUserInterface();
+
+        updateBillingUI();
+
+        updateAppointmentUI();
+
+
+        // =====================================
+        // LOAD DASHBOARD
+        // =====================================
+
+        loadDashboard();
+
+
+        // =====================================
+        // ADMIN / DOCTOR
+        // =====================================
+
+        if (
+            currentUser.role === "admin" ||
+            currentUser.role === "doctor"
+        ) {
+
+            loadPatients();
+
+        }
+
+
+        // =====================================
+        // ALL LOGGED-IN USERS
+        // =====================================
+
+        loadDoctors();
+
+        loadAppointments();
+
+
+    } catch (error) {
+
+        console.error(
+            "Login restore error:",
+            error
+        );
+
+
+        localStorage.removeItem(
+            "loggedIn"
+        );
+
+        localStorage.removeItem(
+            "currentUser"
+        );
+
+        currentUser = null;
+
+
+        document.getElementById(
+            'loginPage'
+        ).style.display = 'flex';
+
+        document.getElementById(
+            'dashboard'
+        ).style.display = 'none';
+    }
+}
+
+function updateUserInterface() {
+
+  if (!currentUser) return;
+
+  console.log("Logged in user:", currentUser);
+
+  const navPatients =
+    document.getElementById("navPatients");
+
+  const navDoctors =
+    document.getElementById("navDoctors");
+
+  const navAppointments =
+    document.getElementById("navAppointments");
+
+  const navBilling =
+    document.getElementById("navBilling");
+
+  const navHistory =
+    document.getElementById("navHistory");
+
+
+  // Hide role-sensitive navigation first
+
+  if (navPatients)
+    navPatients.style.display = "none";
+
+  if (navDoctors)
+    navDoctors.style.display = "none";
+
+  if (navAppointments)
+    navAppointments.style.display = "none";
+
+  if (navBilling)
+    navBilling.style.display = "none";
+
+  if (navHistory)
+    navHistory.style.display = "none";
+
+
+  // =========================
+  // ADMIN
+  // =========================
+
+  if (currentUser.role === "admin") {
+
+    if (navPatients)
+      navPatients.style.display = "flex";
+
+    if (navDoctors)
+      navDoctors.style.display = "flex";
+
+    if (navAppointments)
+      navAppointments.style.display = "flex";
+
+    if (navBilling)
+      navBilling.style.display = "flex";
+
+    if (navHistory)
+      navHistory.style.display = "flex";
+  }
+
+
+  // =========================
+  // DOCTOR
+  // =========================
+
+  else if (currentUser.role === "doctor") {
+
+    if (navPatients)
+      navPatients.style.display = "flex";
+
+    if (navAppointments)
+      navAppointments.style.display = "flex";
+
+    if (navHistory)
+      navHistory.style.display = "flex";
+  }
+
+
+  // =========================
+  // PATIENT
+  // =========================
+
+  else if (currentUser.role === "patient") {
+
+    if (navAppointments)
+      navAppointments.style.display = "flex";
+
+    if (navBilling)
+      navBilling.style.display = "flex";
+
+    if (navHistory)
+      navHistory.style.display = "flex";
+  }
+
+
+  // Dynamic welcome message
+
+  const welcomeText =
+    document.querySelector(
+      '#homeBox .page-header p'
+    );
+
+  if (welcomeText) {
+
+    const roleText =
+      currentUser.role.charAt(0).toUpperCase() +
+      currentUser.role.slice(1);
+
+    welcomeText.textContent =
+      "Welcome back, " +
+      currentUser.name +
+      " (" +
+      roleText +
+      ")";
+  }
+}
+
+function show(id, btn) {
+  const sections = [
+    'homeBox',
+    'patientBox',
+    'doctorBox',
+    'patientHistory',
+    'appointBox',
+    'billingBox',
+    'locationBox',
+    'aboutBox',
+    'contactBox'
+  ];
+
+  sections.forEach(s => {
+    const el = document.getElementById(s);
+    if (el) el.style.display = 'none';
+  });
+
+  const selected = document.getElementById(id);
+
+  if (selected) {
+    selected.style.display = 'block';
+  }
+
+  if (id === 'billingBox') {
+    updateBillingUI();
+  }
+
+  document.querySelectorAll('.nav-btn')
+    .forEach(b => b.classList.remove('active'));
+
+  if (btn) btn.classList.add('active');
+}
+
+async function addPatient() {
+
+  const n = document.getElementById('pname').value.trim();
+  const ageInput = document.getElementById('page').value.trim();
+  const age = Number(ageInput);
+  const gender = document.getElementById('pgender').value;
+  const disease = document.getElementById('pdisease').value;
+
+  if (!n) {
+    showToast('⚠️ Please enter patient name');
+    return;
+  }
+
+  if (!ageInput || !Number.isInteger(age) || age < 1 || age > 120) {
+    showToast('⚠️ Please enter a valid age between 1 and 120');
+    return;
+  }
+
+  if (!gender) {
+    showToast('⚠️ Please select gender');
+    return;
+  }
+
+  try {
+
+    const response = await authFetch(
+      'http://localhost:5000/api/patients',
+      {
+        method: 'POST',
+
+        headers: {
+          'Content-Type': 'application/json'
+        },
+
+        body: JSON.stringify({
+          name: n,
+          age,
+          gender: gender,
+          disease: disease
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      showToast('❌ ' + data.message);
+      return;
+    }
+
+    // Clear form
+    document.getElementById('pname').value = '';
+    document.getElementById('page').value = '';
+    document.getElementById('pgender').value = '';
+    document.getElementById('pdisease').value = '';
+    showLoading("Saving Patient...", 1500);
+    showToast('✅ Patient added successfully');
+
+    // Load patients again from database
+    loadPatients();
+
+  } catch (error) {
+
+    console.error('Error:', error);
+
+    showToast('❌ Cannot connect to backend');
+  }
+}
+
+function renderPatients() {
+
+  const tb = document.getElementById('plist');
+  const ps = document.getElementById('pselect');
+
+  if (!patients.length) {
+
+    if (tb) tb.innerHTML = `
+      <tr>
+        <td colspan="5">
+          <div class="empty-state">
+            <div class="empty-icon">👥</div>
+            <p>No patients registered yet</p>
+          </div>
+        </td>
+      </tr>
+    `;
+
+    if (ps) ps.innerHTML = '<option value="">Select Patient</option>';
+
+    const patientCount = document.getElementById('pCount');
+    if (patientCount) patientCount.textContent = 0;
+
+    return;
+  }
+
+  if (tb) tb.innerHTML = patients.map(p => `
+    <tr>
+      <td><strong>${p.name}</strong></td>
+
+      <td>${p.age || '—'}</td>
+
+      <td>
+        <span class="badge badge-teal">
+          ${p.gender || '—'}
+        </span>
+      </td>
+
+      <td>
+        <span class="badge badge-coral">
+          ${p.disease || '—'}
+        </span>
+      </td>
+
+      <td>
+        <button class="btn-primary" style="margin-right:0.5rem;" onclick="viewPatientHistory(${p.id})">
+          🩺 History
+        </button>
+        <button class="del-btn" onclick="deletePatient(${p.id})">
+          🗑 Remove
+        </button>
+      </td>
+    </tr>
+  `).join('');
+
+  if (ps) {
+    ps.innerHTML =
+      '<option value="">Select Patient</option>' +
+      patients.map(p =>
+        `<option value="${p.id}">${p.name}</option>`
+      ).join('');
+  }
+
+  const patientCount = document.getElementById('pCount');
+  if (patientCount) patientCount.textContent = patients.length;
+}
+
+async function loadPatients() {
+
+    if (!currentUser) {
+        return;
+    }
+
+    try {
+
+        const response = await authFetch(
+            'http://localhost:5000/api/patients'
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            showToast(
+                '❌ Failed to load patients'
+            );
+
+            return;
+        }
+
+        patients = data;
+
+        renderPatients();
+
+        loadBillingPatients();
+
+        populateAppointmentPatientDropdown();
+
+        populateHistoryPatientDropdown();
+
+    } catch (error) {
+
+        console.error(
+            'Error loading patients:',
+            error
+        );
+
+        showToast(
+            '❌ Cannot connect to backend'
+        );
+    }
+}
+
+function populateHistoryPatientDropdown() {
+  const select = document.getElementById("historyPatientSelect");
+
+    if (!select) return;
+
+    select.innerHTML = `<option value="">Select Patient</option>`;
+
+    if (!patients || patients.length === 0) {
+        return;
+    }
+
+    // PATIENT → automatically use own patient
+    if (currentUser && currentUser.role === "patient") {
+
+        const ownPatient = patients.find(
+            p => Number(p.id) === Number(currentUser.patient_id)
+        );
+
+        if (ownPatient) {
+            select.innerHTML = `
+                <option value="${ownPatient.id}" selected>
+                    ${ownPatient.name}
+                </option>
+            `;
+
+            select.disabled = true;
+
+            // Automatically show patient's own history
+            viewPatientHistory();
+        }
+
+        return;
+    }
+
+    // ADMIN + DOCTOR → manually select patient
+    select.disabled = false;
+
+    patients.forEach(patient => {
+        const option = document.createElement("option");
+
+        option.value = patient.id;
+        option.textContent = patient.name;
+
+        select.appendChild(option);
+    });
+}
+
+async function deletePatient(id) {
+  if (!confirm('Are you sure you want to remove this patient?')) {
+    return;
+  }
+  try {
+    const response = await authFetch(
+      `http://localhost:5000/api/patients/${id}`,
+      {
+        method: 'DELETE'
+      }
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      showToast('❌ ' + data.message);
+      return;
+    }
+    showLoading("Removing Patient...", 1500);
+    loadPatients();
+  } catch (error) {
+    console.error('Error deleting patient:', error);
+    showToast('❌ Cannot connect to backend');
+    hideLoading();
+  }
+}
+
+async function addDoctor() {
+  const name = document.getElementById('dname').value.trim();
+  const specialization = document.getElementById('dspec').value.trim();
+  const experience = document.getElementById('dexp').value.trim();
+  if (!name) {
+    showToast('⚠️ Please enter doctor name');
+    return;
+  }
+
+  if (!/^[A-Za-z][A-Za-z .'-]*[A-Za-z]$/.test(name)) {
+    showToast('⚠️ Doctor name can contain letters, spaces, periods, hyphens, and apostrophes only');
+    return;
+  }
+  try {
+    const response = await authFetch(
+      'http://localhost:5000/api/doctors',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          name: name,
+          specialization: specialization,
+          experience: experience
+        })
+      }
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      showToast('❌ ' + data.message);
+      return;
+    }
+    document.getElementById('dname').value = '';
+    document.getElementById('dspec').value = '';
+    document.getElementById('dexp').value = '';
+    showLoading("Adding Doctor...", 1500);
+    loadDoctors();
+  } catch (error) {
+    console.error('Error:', error);
+    showToast('❌ Cannot connect to backend');
+    hideLoading();
+  }
+}
+
+function renderDoctors() {
+  const tb = document.getElementById('dlist');
+  const ds = document.getElementById('dselect');
+  if (!doctors.length) {
+    tb.innerHTML = `
+      <tr>
+        <td colspan="4">
+          <div class="empty-state">
+            <div class="empty-icon">🩺</div>
+            <p>No doctors added yet</p>
+          </div>
+        </td>
+      </tr>
+    `;
+    ds.innerHTML = '<option value="">Select Doctor</option>';
+    document.getElementById('dCount').textContent = 0;
+    return;
+  }
+  tb.innerHTML = doctors.map(d => `
+    <tr>
+      <td>
+        <strong>${d.name}</strong>
+      </td>
+      <td>
+        <span class="badge badge-blue">
+          ${d.specialization || '—'}
+        </span>
+      </td>
+      <td>
+        ${d.experience || '—'}
+      </td>
+      <td>
+        <button
+          class="del-btn"
+          onclick="deleteDoctor(${d.id})">
+          🗑 Remove
+        </button>
+      </td>
+    </tr>
+  `).join('');
+  ds.innerHTML =
+    '<option value="">Select Doctor</option>' +
+    doctors.map(d =>
+      `<option value="${d.id}">${d.name}</option>`
+    ).join('');
+  document.getElementById('dCount').textContent =
+    doctors.length;
+}
+
+async function loadDoctors() {
+  try {
+    const response = await authFetch(
+      'http://localhost:5000/api/doctors'
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      showToast('❌ Failed to load doctors');
+      return;
+    }
+    doctors = data;
+    renderDoctors();
+  } catch (error) {
+    console.error('Error loading doctors:', error);
+    showToast('❌ Cannot connect to backend');
+  }
+}
+
+async function deleteDoctor(id) {
+  if (!confirm('Are you sure you want to remove this doctor?')) {
+    return;
+  }
+  try {
+    const response = await authFetch(
+      `http://localhost:5000/api/doctors/${id}`,
+      {
+        method: 'DELETE'
+      }
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      showToast('❌ ' + data.message);
+      return;
+    }
+    showToast('🗑 Doctor removed successfully');
+    loadDoctors();
+  } catch (error) {
+    console.error('Error deleting doctor:', error);
+    showToast('❌ Cannot connect to backend');
+  }
+}
+
+async function addAppointment() {
+
+    if (!currentUser) {
+        showToast("❌ Please login first");
+        return;
+    }
+
+    const doctor_id =
+        document.getElementById("dselect").value;
+
+    const appointment_date =
+        document.getElementById("adate").value;
+
+    const appointment_time =
+        document.getElementById("atime").value;
+
+    if (!doctor_id || !appointment_date || !appointment_time) {
+
+        showToast(
+            "⚠️ Please select doctor, date and time"
+        );
+
+        return;
+    }
+
+    let patient_id;
+
+    // =====================================
+    // PATIENT
+    // =====================================
+
+    if (currentUser.role === "patient") {
+
+        patient_id = currentUser.patient_id;
+
+        if (!patient_id) {
+
+            showToast(
+                "❌ Patient profile is not linked"
+            );
+
+            return;
+        }
+
+    }
+
+    // =====================================
+    // ADMIN / DOCTOR
+    // =====================================
+
+    else {
+
+        const patientSelect =
+            document.getElementById("pselect");
+
+        patient_id = patientSelect.value;
+
+        if (!patient_id) {
+
+            showToast(
+                "⚠️ Please select a patient"
+            );
+
+            return;
+        }
+    }
+
+    try {
+
+        const response = await authFetch(
+            "http://localhost:5000/api/appointments",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    patient_id,
+                    doctor_id,
+                    appointment_date,
+                    appointment_time
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            showToast(
+                "❌ " +
+                (data.message ||
+                 "Failed to book appointment")
+            );
+
+            return;
+        }
+
+        showLoading(
+            "Booking Appointment...",
+            1600
+        );
+
+        showToast(
+            "✅ Appointment booked successfully"
+        );
+
+        // Clear fields
+        if (currentUser.role !== "patient") {
+
+            document.getElementById(
+                "pselect"
+            ).value = "";
+        }
+
+        document.getElementById(
+            "dselect"
+        ).value = "";
+
+        document.getElementById(
+            "adate"
+        ).value = "";
+
+        document.getElementById(
+            "atime"
+        ).value = "";
+
+        loadAppointments();
+
+    } catch (error) {
+
+        console.error(
+            "Appointment error:",
+            error
+        );
+
+        showToast(
+            "❌ Cannot connect to backend"
+        );
+    }
+}
+
+function renderAppointments() {
+  const tb = document.getElementById('alist');
+  if (!appointments.length) {
+    tb.innerHTML = `
+      <tr>
+        <td colspan="6">
+          <div class="empty-state">
+            <div class="empty-icon">📅</div>
+            <p>No appointments scheduled yet</p>
+          </div>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  tb.innerHTML = appointments.map(a => {
+    const date = new Date(a.appointment_date)
+      .toLocaleDateString();
+    return `
+      <tr>
+        <td>
+          <strong>${a.patient_name}</strong>
+        </td>
+        <td>
+          ${a.doctor_name}
+        </td>
+        <td>
+          ${date}
+        </td>
+        <td>
+          ${a.appointment_time}
+        </td>
+        <td>
+          <span class="badge ${
+            a.status === 'Cancelled'
+              ? 'badge-coral'
+              : 'badge-teal'
+          }">
+            ${a.status}
+          </span>
+        </td>
+        <td>
+          ${
+            a.status === 'Cancelled'
+              ? '<span>—</span>'
+              : `
+                <button
+                  class="del-btn"
+                  onclick="cancelAppointment(${a.id})">
+                  Cancel
+                </button>
+              `
+          }
+        </td>
+      </tr>
+    `;
+
+  }).join('');
+}
+
+async function loadAppointments() {
+
+    if (!currentUser) {
+        return;
+    }
+
+    try {
+
+        const response = await authFetch(
+            "http://localhost:5000/api/appointments"
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            showToast(
+                "❌ " +
+                (data.message ||
+                 "Failed to load appointments")
+            );
+
+            return;
+        }
+
+        appointments = data;
+
+        renderAppointments();
+
+    } catch (error) {
+
+        console.error(
+            "Error loading appointments:",
+            error
+        );
+
+        showToast(
+            "❌ Cannot connect to backend"
+        );
+    }
+}
+
+function populateAppointmentPatientDropdown() {
+
+    const select =
+        document.getElementById("pselect");
+
+    if (!select) {
+        return;
+    }
+
+
+    // Always start fresh
+    select.innerHTML = `
+        <option value="">Select Patient</option>
+    `;
+
+    select.disabled = false;
+
+
+    // =====================================
+    // ADMIN / DOCTOR
+    // =====================================
+
+    if (
+        currentUser &&
+        (
+            currentUser.role === "admin" ||
+            currentUser.role === "doctor"
+        )
+    ) {
+
+        if (!patients || patients.length === 0) {
+            return;
+        }
+
+        patients.forEach(patient => {
+
+            const option =
+                document.createElement("option");
+
+            option.value = patient.id;
+            option.textContent = patient.name;
+
+            select.appendChild(option);
+        });
+
+        return;
+    }
+
+
+    // =====================================
+    // PATIENT
+    // =====================================
+
+    if (
+        currentUser &&
+        currentUser.role === "patient"
+    ) {
+
+        const ownPatient =
+            patients.find(
+                p =>
+                    Number(p.id) ===
+                    Number(currentUser.patient_id)
+            );
+
+        if (ownPatient) {
+
+            select.innerHTML = `
+                <option
+                    value="${ownPatient.id}"
+                    selected
+                >
+                    ${ownPatient.name}
+                </option>
+            `;
+
+            select.disabled = true;
+        }
+    }
+}
+
+async function cancelAppointment(id) {
+
+  if (
+    !confirm(
+      'Are you sure you want to cancel this appointment?'
+    )
+  ) {
+    return;
+  }
+
+  try {
+
+    const response = await authFetch(
+      `http://localhost:5000/api/appointments/${id}/cancel`,
+      {
+        method: 'PUT'
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+
+      showToast(
+        '❌ ' +
+        (data.message || 'Failed to cancel appointment')
+      );
+
+      return;
+    }
+
+    showToast(
+      '✅ Appointment cancelled successfully'
+    );
+
+    loadAppointments();
+
+  } catch (error) {
+
+    console.error(
+      'Cancel appointment error:',
+      error
+    );
+
+    showToast(
+      '❌ Cannot connect to backend'
+    );
+  }
+}
+
+function updateAppointmentUI() {
+
+    if (!currentUser) {
+        return;
+    }
+
+    const patientField =
+        document.getElementById("appointmentPatientField");
+
+    if (!patientField) {
+        return;
+    }
+
+
+    // =====================================
+    // PATIENT
+    // =====================================
+
+    if (currentUser.role === "patient") {
+
+        patientField.innerHTML = `
+            <label>Patient</label>
+
+            <input
+                type="text"
+                value="${currentUser.name}"
+                disabled
+                style="
+                    opacity: 0.8;
+                    cursor: not-allowed;
+                "
+            >
+        `;
+
+        return;
+    }
+
+
+    // =====================================
+    // ADMIN / DOCTOR
+    // =====================================
+
+    patientField.innerHTML = `
+        <label>Patient</label>
+
+        <select id="pselect">
+            <option value="">Select Patient</option>
+        </select>
+    `;
+
+    patientField
+        .querySelector("#pselect")
+        .disabled = false;
+
+    // Populate patient list if already loaded
+    populateAppointmentPatientDropdown();
+}
+
+async function generateBill() {
+
+    const patient_id =
+        document.getElementById(
+            'billPatient'
+        ).value;
+
+    const c =
+        Number(
+            document.getElementById(
+                'consultFee'
+            ).value
+        ) || 0;
+
+    const m =
+        Number(
+            document.getElementById(
+                'medicineFee'
+            ).value
+        ) || 0;
+
+    const t =
+        Number(
+            document.getElementById(
+                'testFee'
+            ).value
+        ) || 0;
+
+    const total = c + m + t;
+
+
+    if (!patient_id) {
+
+        showToast(
+            '⚠️ Please select a patient'
+        );
+
+        return;
+    }
+
+
+    if (total <= 0) {
+
+        showToast(
+            '⚠️ Please enter at least one fee'
+        );
+
+        return;
+    }
+
+
+    try {
+
+        showLoading(
+            "Generating Bill...",
+            1600
+        );
+
+
+        const response =
+            await authFetch(
+                'http://localhost:5000/api/bills',
+                {
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type':
+                            'application/json'
+                    },
+
+                    body: JSON.stringify({
+
+                        patient_id:
+                            patient_id,
+
+                        consultation_fee:
+                            c,
+
+                        medicine_fee:
+                            m,
+
+                        test_fee:
+                            t
+                    })
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            hideLoading();
+
+            showToast(
+                '❌ ' +
+                (data.message ||
+                    'Failed to generate bill')
+            );
+
+            return;
+        }
+
+
+        document.getElementById(
+            'b1'
+        ).textContent =
+            '₹ ' + c;
+
+
+        document.getElementById(
+            'b2'
+        ).textContent =
+            '₹ ' + m;
+
+
+        document.getElementById(
+            'b3'
+        ).textContent =
+            '₹ ' + t;
+
+
+        document.getElementById(
+            'billTotal'
+        ).textContent =
+            total;
+
+
+        document.getElementById(
+            'billTime'
+        ).textContent =
+            new Date().toLocaleString(
+                'en-IN'
+            );
+
+
+        document.getElementById(
+            'billPatient'
+        ).value = '';
+
+
+        document.getElementById(
+            'consultFee'
+        ).value = '';
+
+
+        document.getElementById(
+            'medicineFee'
+        ).value = '';
+
+
+        document.getElementById(
+            'testFee'
+        ).value = '';
+
+
+        document.getElementById(
+            'billingPatientDetails'
+        ).style.display = 'none';
+
+
+        setTimeout(() => {
+
+            hideLoading();
+
+            showToast(
+                '✅ Bill generated successfully: ₹' +
+                total
+            );
+
+        }, 1600);
+
+
+    } catch (error) {
+
+        hideLoading();
+
+        console.error(
+            'Billing error:',
+            error
+        );
+
+        showToast(
+            '❌ Cannot connect to backend'
+        );
+    }
+}
+
+async function loadMyBillingProfile() {
+
+    const container =
+        document.getElementById(
+            "patientBillingProfile"
+        );
+
+    if (!container ||
+        !currentUser ||
+        !currentUser.patient_id) {
+
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await authFetch(
+                `http://localhost:5000/api/patients/${currentUser.patient_id}/history`
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            container.innerHTML =
+            `<p>Unable to load patient details: ${data.message || "Unknown server error"}</p>`;
+
+            return;
+        }
+
+
+        const patient =
+            data.patient;
+
+
+        container.innerHTML = `
+
+            <div style="
+                color:var(--teal2);
+                font-weight:700;
+                margin-bottom:0.8rem;
+            ">
+                👤 My Patient Details
+            </div>
+
+
+            <div style="
+                display:grid;
+                grid-template-columns:
+                    repeat(2, 1fr);
+                gap:0.8rem;
+            ">
+
+                <div>
+                    <strong>Name:</strong>
+                    ${patient.name}
+                </div>
+
+                <div>
+                    <strong>Age:</strong>
+                    ${patient.age || "Not provided"}
+                </div>
+
+                <div>
+                    <strong>Gender:</strong>
+                    ${patient.gender || "Not provided"}
+                </div>
+
+                <div>
+                    <strong>Diagnosis:</strong>
+                    ${patient.disease ||
+                        "Not diagnosed yet"}
+                </div>
+
+            </div>
+
+        `;
+
+    } catch (error) {
+
+        console.error(error);
+
+        container.innerHTML =
+          `<p>Unable to load patient details: ${error.message || "Cannot connect to backend"}</p>`;
+    }
+}
+
+// =====================================
+// BILLING UI
+// =====================================
+
+function updateBillingUI() {
+
+    if (!currentUser) {
+        return;
+    }
+
+
+    const adminView =
+        document.getElementById(
+            "adminBillingView"
+        );
+
+    const doctorView =
+        document.getElementById(
+            "doctorBillingView"
+        );
+
+    const patientView =
+        document.getElementById(
+            "patientBillingView"
+        );
+
+
+    if (adminView)
+        adminView.style.display = "none";
+
+    if (doctorView)
+        doctorView.style.display = "none";
+
+    if (patientView)
+        patientView.style.display = "none";
+
+    // =========================
+    // ADMIN
+    // =========================
+
+    if (currentUser.role === "admin") {
+
+        if (adminView)
+            adminView.style.display = "block";
+
+
+        document.getElementById(
+            "billingSubtitle"
+        ).textContent =
+            "Generate and manage patient bills";
+
+
+        loadBillingPatients();
+    }
+
+    // =========================
+    // DOCTOR
+    // =========================
+
+    else if (currentUser.role === "doctor") {
+
+        if (doctorView)
+            doctorView.style.display = "block";
+
+        document.getElementById(
+            "billingSubtitle"
+        ).textContent =
+            "Generate and view patient bills";
+
+
+        loadDoctorBillingPatients();
+
+        loadDoctorBills();
+    }
+
+    // =========================
+    // PATIENT
+    // =========================
+
+    else if (currentUser.role === "patient") {
+
+        if (patientView)
+            patientView.style.display = "block";
+
+        document.getElementById(
+            "billingSubtitle"
+        ).textContent =
+            "View and pay your bills";
+
+
+        loadMyBills();
+
+        loadMyBillingProfile();
+    }
+}
+
+async function loadDoctorBills() {
+
+  try {
+
+    const response =
+      await authFetch(
+        "http://localhost:5000/api/bills"
+      );
+
+    const bills =
+      await response.json();
+
+    if (!response.ok) {
+
+      showToast(
+        "❌ " +
+        (bills.message ||
+          "Failed to load bills")
+      );
+
+      return;
+    }
+
+    const container =
+      document.getElementById(
+        "doctorBillsList"
+      );
+
+    if (!bills.length) {
+
+      container.innerHTML = `
+        <p style="color:var(--muted);">
+          No billing records found.
+        </p>
+      `;
+
+      return;
+    }
+
+    container.innerHTML =
+      bills.map(b => `
+
+        <div style="
+          padding:1rem;
+          margin-bottom:1rem;
+          border:1px solid var(--border);
+          border-radius:12px;
+        ">
+
+          <div style="
+            display:flex;
+            justify-content:space-between;
+            margin-bottom:0.7rem;
+          ">
+
+            <strong>
+              ${b.patient_name}
+            </strong>
+
+            <span>
+              ${b.payment_status}
+            </span>
+
+          </div>
+
+          <div>
+            Consultation:
+            ₹${b.consultation_fee}
+          </div>
+
+          <div>
+            Medicines:
+            ₹${b.medicine_fee}
+          </div>
+
+          <div>
+            Lab Tests:
+            ₹${b.test_fee}
+          </div>
+
+          <div style="
+            margin-top:0.5rem;
+            font-weight:700;
+          ">
+            Total:
+            ₹${b.total_amount}
+          </div>
+
+          ${
+            b.paid_at
+              ? `
+                <div style="
+                  margin-top:0.4rem;
+                  color:var(--green);
+                ">
+                  Paid:
+                  ${new Date(
+                    b.paid_at
+                  ).toLocaleString('en-IN')}
+                </div>
+              `
+              : `
+                <div style="
+                  margin-top:0.4rem;
+                  color:var(--gold);
+                ">
+                  Payment pending
+                </div>
+              `
+          }
+
+        </div>
+
+      `).join("");
+
+  } catch (error) {
+
+    console.error(error);
+
+    showToast(
+      "❌ Cannot connect to backend"
+    );
+  }
+}
+
+async function loadMyBills() {
+
+  try {
+
+    const response =
+      await authFetch(
+        "http://localhost:5000/api/my-bills"
+      );
+
+    const bills =
+      await response.json();
+
+    if (!response.ok) {
+
+      showToast(
+        "❌ " +
+        (bills.message ||
+          "Failed to load bills")
+      );
+
+      return;
+    }
+
+    const container =
+      document.getElementById(
+        "patientBillsList"
+      );
+
+    if (!bills.length) {
+
+      container.innerHTML = `
+        <div style="
+          text-align:center;
+          padding:2rem;
+          color:var(--muted);
+        ">
+          <div style="font-size:2rem;">
+            💳
+          </div>
+
+          <p>
+            No bills available yet.
+          </p>
+        </div>
+      `;
+
+      return;
+    }
+
+    container.innerHTML =
+      bills.map(b => `
+
+        <div style="
+          padding:1.2rem;
+          margin-bottom:1rem;
+          border:1px solid var(--border);
+          border-radius:12px;
+        ">
+
+          <h4 style="
+            color:var(--teal2);
+            margin-bottom:0.8rem;
+          ">
+            Bill #${b.id}
+          </h4>
+
+          <div class="bill-row">
+            <span>Consultation</span>
+            <span>
+              ₹${b.consultation_fee}
+            </span>
+          </div>
+
+          <div class="bill-row">
+            <span>Medicines</span>
+            <span>
+              ₹${b.medicine_fee}
+            </span>
+          </div>
+
+          <div class="bill-row">
+            <span>Lab Tests</span>
+            <span>
+              ₹${b.test_fee}
+            </span>
+          </div>
+
+          <div class="bill-row total">
+            <span>Total Amount</span>
+            <span>
+              ₹${b.total_amount}
+            </span>
+          </div>
+
+          <div style="
+            margin-top:1rem;
+          ">
+
+            <strong>
+              Payment Status:
+            </strong>
+
+            <span style="
+              margin-left:0.5rem;
+            ">
+              ${b.payment_status}
+            </span>
+
+          </div>
+
+          ${
+            b.payment_status === "Unpaid"
+              ? `
+                <button
+                  class="pay-bill-btn"
+                  onclick="openPaymentMethod(${b.id}, ${b.total_amount})">
+                  💳 Pay ₹${Number(b.total_amount).toFixed(2)}
+                </button>
+              `
+              : `
+                <div style="
+                  margin-top:1rem;
+                  padding:0.7rem;
+                  border-radius:8px;
+                  color:var(--green);
+                ">
+                  ✓ Payment completed
+
+                  ${
+                    b.paid_at
+                      ? `
+                        <br>
+                        <small>
+                          ${new Date(
+                            b.paid_at
+                          ).toLocaleString('en-IN')}
+                        </small>
+                      `
+                      : ""
+                  }
+
+                </div>
+              `
+          }
+
+        </div>
+
+      `).join("");
+
+  } catch (error) {
+
+    console.error(error);
+
+    showToast(
+      "❌ Cannot connect to backend"
+    );
+  }
+}
+
+async function payBill(billId) {
+
+    if (!currentUser) {
+        showToast("❌ Please login first");
+        return;
+    }
+
+    if (currentUser.role !== "patient") {
+        showToast("❌ Only patients can pay bills");
+        return;
+    }
+
+    if (
+        !confirm(
+            "Are you sure you want to pay this bill?"
+        )
+    ) {
+        return;
+    }
+
+    try {
+
+        // =====================================
+        // GET THE BILL AMOUNT FROM THE CARD
+        // =====================================
+
+        const billCards =
+            document.querySelectorAll(
+                "#patientBillsList > div"
+            );
+
+        let billAmount = 0;
+
+        billCards.forEach(card => {
+
+            const heading =
+                card.querySelector("h4");
+
+            if (
+                heading &&
+                heading.textContent.includes(
+                    `Bill #${billId}`
+                )
+            ) {
+
+                const totalText =
+                    card.querySelector(
+                        ".bill-row.total span:last-child"
+                    );
+
+                if (totalText) {
+
+                    billAmount =
+                        Number(
+                            totalText.textContent
+                                .replace(/[₹,\s]/g, "")
+                        ) || 0;
+                }
+            }
+        });
+
+
+        // =====================================
+        // SHOW PROCESSING SCREEN
+        // =====================================
+
+        showLoading(
+            "Processing Payment...",
+            1600
+        );
+
+
+        // Wait for the processing animation
+        await new Promise(resolve =>
+            setTimeout(resolve, 1600)
+        );
+
+
+        // =====================================
+        // SEND PAYMENT TO BACKEND
+        // =====================================
+
+        const response =
+            await authFetch(
+                `http://localhost:5000/api/bills/${billId}/pay`,
+                {
+                    method: "PUT"
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        // =====================================
+        // PAYMENT FAILED
+        // =====================================
+
+        if (!response.ok) {
+
+            hideLoading();
+
+            showToast(
+                "❌ " +
+                (
+                    data.message ||
+                    "Payment failed"
+                )
+            );
+
+            return;
+        }
+
+
+        // =====================================
+        // PAYMENT SUCCESS
+        // =====================================
+
+        const paidDate =
+            new Date().toLocaleString("en-IN");
+
+
+        document.getElementById(
+            "paidAmount"
+        ).textContent =
+            "₹" +
+            billAmount.toLocaleString("en-IN");
+
+
+        document.getElementById(
+            "paidDate"
+        ).textContent =
+            paidDate;
+
+
+        document.getElementById(
+            "paymentSuccessMessage"
+        ).textContent =
+            "Your bill has been paid successfully.";
+
+
+        document.getElementById(
+            "paymentSuccessModal"
+        ).style.display = "flex";
+
+
+        // Reload bills in background
+        loadMyBills();
+
+
+    } catch (error) {
+
+        hideLoading();
+
+        console.error(
+            "Payment error:",
+            error
+        );
+
+        showToast(
+            "❌ Cannot connect to backend"
+        );
+    }
+}
+
+function closePaymentSuccess() {
+
+    const modal =
+        document.getElementById(
+            "paymentSuccessModal"
+        );
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+    // Refresh bills once more
+    loadMyBills();
+}
+
+function loadBillingPatients() {
+  const select = document.getElementById('billPatient');
+  if (!select) return;
+  select.innerHTML = '<option value="">Select Patient</option>' +
+    patients.map(p => `
+      <option value="${p.id}">
+        ${p.name}
+      </option>
+    `).join('');
+}
+
+async function generateDoctorBill() {
+
+    const patient_id =
+        document.getElementById(
+            "doctorBillPatient"
+        ).value;
+
+
+    const c =
+        Number(
+            document.getElementById(
+                "doctorConsultFee"
+            ).value
+        ) || 0;
+
+
+    const m =
+        Number(
+            document.getElementById(
+                "doctorMedicineFee"
+            ).value
+        ) || 0;
+
+
+    const t =
+        Number(
+            document.getElementById(
+                "doctorTestFee"
+            ).value
+        ) || 0;
+
+
+    const total =
+        c + m + t;
+
+
+    if (!patient_id) {
+
+        showToast(
+            "⚠️ Please select a patient"
+        );
+
+        return;
+    }
+
+
+    if (total <= 0) {
+
+        showToast(
+            "⚠️ Please enter at least one fee"
+        );
+
+        return;
+    }
+
+
+    try {
+
+        showLoading(
+            "Generating Bill...",
+            1600
+        );
+
+
+        const response =
+            await authFetch(
+                "http://localhost:5000/api/bills",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        patient_id:
+                            patient_id,
+
+                        consultation_fee:
+                            c,
+
+                        medicine_fee:
+                            m,
+
+                        test_fee:
+                            t
+                    })
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            hideLoading();
+
+            showToast(
+                "❌ " +
+                (data.message ||
+                    "Failed to generate bill")
+            );
+
+            return;
+        }
+
+
+        document.getElementById(
+            "doctorBillPatient"
+        ).value = "";
+
+
+        document.getElementById(
+            "doctorConsultFee"
+        ).value = "";
+
+
+        document.getElementById(
+            "doctorMedicineFee"
+        ).value = "";
+
+
+        document.getElementById(
+            "doctorTestFee"
+        ).value = "";
+
+
+        document.getElementById(
+            "doctorBillingPatientDetails"
+        ).style.display = "none";
+
+
+        setTimeout(() => {
+
+            hideLoading();
+
+            showToast(
+                "✅ Bill generated: ₹" +
+                total
+            );
+
+            loadDoctorBills();
+
+        }, 1600);
+
+
+    } catch (error) {
+
+        hideLoading();
+
+        console.error(error);
+
+        showToast(
+            "❌ Cannot connect to backend"
+        );
+    }
+}
+
+/* =========================================
+   PATIENT PAYMENT FLOW
+   ========================================= */
+
+let selectedBillId = null;
+let selectedBillAmount = 0;
+let selectedPaymentMethod = "UPI";
+let selectedPaymentDetails = "";
+
+
+/* -----------------------------------------
+   OPEN PAYMENT METHOD
+   ----------------------------------------- */
+
+function openPaymentMethod(billId, amount) {
+
+    selectedBillId = billId;
+    selectedBillAmount = Number(amount);
+
+    selectedPaymentMethod = "UPI";
+    selectedPaymentDetails = "";
+
+    document.getElementById("paymentAmount").textContent =
+        "₹" + selectedBillAmount.toFixed(2);
+
+    const modal =
+        document.getElementById("paymentMethodModal");
+
+    modal.style.display = "flex";
+
+    // Reset payment method buttons
+    document
+        .querySelectorAll(".payment-method")
+        .forEach((button, index) => {
+
+            button.classList.toggle(
+                "active",
+                index === 0
+            );
+
+            const radio =
+                button.querySelector(".payment-radio");
+
+            if (radio) {
+                radio.textContent =
+                    index === 0 ? "●" : "○";
+            }
+
+        });
+
+    showPaymentDetails("UPI");
+}
+
+
+/* -----------------------------------------
+   CLOSE PAYMENT METHOD
+   ----------------------------------------- */
+
+function closePaymentMethod() {
+
+    document.getElementById(
+        "paymentMethodModal"
+    ).style.display = "none";
+
+}
+
+
+/* -----------------------------------------
+   SELECT PAYMENT METHOD
+   ----------------------------------------- */
+
+function selectPaymentMethod(method, button) {
+
+    selectedPaymentMethod = method;
+
+    document
+        .querySelectorAll(".payment-method")
+        .forEach(item => {
+
+            item.classList.remove("active");
+
+            const radio =
+                item.querySelector(".payment-radio");
+
+            if (radio) {
+                radio.textContent = "○";
+            }
+
+        });
+
+
+    button.classList.add("active");
+
+    const radio =
+        button.querySelector(".payment-radio");
+
+    if (radio) {
+        radio.textContent = "●";
+    }
+
+
+    showPaymentDetails(method);
+}
+
+
+/* -----------------------------------------
+   PAYMENT DETAILS UI
+   ----------------------------------------- */
+
+function showPaymentDetails(method) {
+
+    const container =
+        document.getElementById("paymentDetails");
+
+
+    if (method === "UPI") {
+
+        container.innerHTML = `
+            <label>UPI ID</label>
+
+            <input
+                type="text"
+                id="upiId"
+                placeholder="example@upi"
+                autocomplete="off">
+
+            <small class="payment-demo-note">
+                Demo payment only — no real banking details required.
+            </small>
+        `;
+
+    }
+
+
+    else if (
+        method === "PhonePe" ||
+        method === "Google Pay"
+    ) {
+
+        container.innerHTML = `
+            <label>UPI ID</label>
+
+            <input
+                type="text"
+                id="upiId"
+                placeholder="example@upi"
+                autocomplete="off">
+
+            <small class="payment-demo-note">
+                Simulated ${method} payment.
+                No PIN or OTP is required.
+            </small>
+        `;
+
+    }
+
+
+    else if (method === "Card") {
+
+        container.innerHTML = `
+            <label>Card Holder Name</label>
+
+            <input
+                type="text"
+                id="cardHolder"
+                placeholder="Enter card holder name"
+                autocomplete="off">
+
+            <label style="margin-top:12px;">
+                Last 4 Digits
+            </label>
+
+            <input
+                type="text"
+                id="cardLast4"
+                placeholder="1234"
+                maxlength="4"
+                inputmode="numeric"
+                autocomplete="off">
+
+            <small class="payment-demo-note">
+                Demo payment only — do not enter real card details.
+            </small>
+        `;
+
+    }
+
+
+    else if (method === "Net Banking") {
+
+        container.innerHTML = `
+            <label>Bank Name</label>
+
+            <input
+                type="text"
+                id="bankName"
+                placeholder="Enter bank name"
+                autocomplete="off">
+
+            <small class="payment-demo-note">
+                Simulated net banking payment.
+                No password or banking credentials are required.
+            </small>
+        `;
+
+    }
+
+}
+
+
+/* -----------------------------------------
+   CONTINUE TO CONFIRMATION
+   ----------------------------------------- */
+
+function continuePayment() {
+
+    let details = "";
+
+
+    if (
+        selectedPaymentMethod === "UPI" ||
+        selectedPaymentMethod === "PhonePe" ||
+        selectedPaymentMethod === "Google Pay"
+    ) {
+
+        const input =
+            document.getElementById("upiId");
+
+        if (!input || !input.value.trim()) {
+
+            showToast(
+                "❌ Please enter a UPI ID"
+            );
+
+            return;
+        }
+
+
+        const upi =
+            input.value.trim();
+
+
+        // Simple demo UPI validation
+        if (!/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+$/.test(upi)) {
+
+            showToast(
+                "❌ Please enter a valid UPI ID"
+            );
+
+            return;
+        }
+
+
+        details = upi;
+
+    }
+
+
+    else if (selectedPaymentMethod === "Card") {
+
+        const holder =
+            document.getElementById("cardHolder");
+
+        const last4 =
+            document.getElementById("cardLast4");
+
+
+        if (
+            !holder ||
+            !holder.value.trim()
+        ) {
+
+            showToast(
+                "❌ Please enter card holder name"
+            );
+
+            return;
+
+        }
+
+
+        if (
+            !last4 ||
+            !/^\d{4}$/.test(last4.value.trim())
+        ) {
+
+            showToast(
+                "❌ Enter exactly 4 digits"
+            );
+
+            return;
+
+        }
+
+
+        details =
+            holder.value.trim() +
+            " •••• " +
+            last4.value.trim();
+
+    }
+
+
+    else if (selectedPaymentMethod === "Net Banking") {
+
+        const bank =
+            document.getElementById("bankName");
+
+
+        if (
+            !bank ||
+            !bank.value.trim()
+        ) {
+
+            showToast(
+                "❌ Please enter bank name"
+            );
+
+            return;
+
+        }
+
+
+        details = bank.value.trim();
+
+    }
+
+
+    selectedPaymentDetails = details;
+
+
+    // Close first modal
+    closePaymentMethod();
+
+
+    // Fill confirmation
+    document.getElementById(
+        "confirmAmount"
+    ).textContent =
+        "₹" +
+        selectedBillAmount.toFixed(2);
+
+
+    document.getElementById(
+        "confirmMethod"
+    ).textContent =
+        selectedPaymentMethod;
+
+
+    document.getElementById(
+        "confirmDetails"
+    ).textContent =
+        selectedPaymentDetails;
+
+
+    document.getElementById(
+        "confirmPayAmount"
+    ).textContent =
+        "₹" +
+        selectedBillAmount.toFixed(2);
+
+
+    // Open confirmation
+    document.getElementById(
+        "paymentConfirmModal"
+    ).style.display = "flex";
+
+}
+
+
+/* -----------------------------------------
+   CLOSE CONFIRMATION
+   ----------------------------------------- */
+
+function closePaymentConfirmation() {
+
+    document.getElementById(
+        "paymentConfirmModal"
+    ).style.display = "none";
+
+}
+
+
+/* -----------------------------------------
+   CONFIRM PAYMENT
+   ----------------------------------------- */
+
+function confirmPayment() {
+
+    closePaymentConfirmation();
+
+
+    // Existing loading design
+    showLoading(
+        "Processing Payment",
+        1600
+    );
+
+
+    setTimeout(() => {
+
+        processBillPayment();
+
+    }, 1600);
+
+}
+
+
+/* -----------------------------------------
+   PROCESS PAYMENT
+   ----------------------------------------- */
+
+function processBillPayment() {
+
+    authFetch(
+        `http://localhost:5000/api/bills/${selectedBillId}/pay`,
+        {
+            method: "PUT"
+        }
+    )
+    .then(async response => {
+
+        const data = await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                "Payment failed"
+            );
+
+        }
+
+
+        // Reload patient's bills
+        loadMyBills();
+
+
+        // Show your existing success popup
+        showPaymentSuccess(
+            selectedBillAmount
+        );
+
+    })
+    .catch(error => {
+
+        console.error(
+            "Payment error:",
+            error
+        );
+
+
+        showToast(
+            "❌ " +
+            error.message
+        );
+
+    });
+
+}
+
+function showDoctorBillingPatientDetails() {
+    const patientId =
+        Number(
+            document.getElementById(
+                "doctorBillPatient"
+            ).value
+        );
+
+    const box =
+        document.getElementById(
+            "doctorBillingPatientDetails"
+        );
+
+    const info =
+        document.getElementById(
+            "doctorBillingPatientInfo"
+        );
+
+    if (!patientId) {
+
+        box.style.display = "none";
+
+        return;
+    }
+
+    const patient =
+        patients.find(
+            p => Number(p.id) === patientId
+        );
+
+    if (!patient) {
+
+        box.style.display = "none";
+
+        return;
+    }
+
+    info.innerHTML = `
+
+        <div style="
+            display:grid;
+            grid-template-columns:
+                repeat(2, 1fr);
+            gap:0.7rem;
+        ">
+
+            <div>
+                <strong>Name:</strong>
+                ${patient.name}
+            </div>
+
+            <div>
+                <strong>Age:</strong>
+                ${patient.age || "Not provided"}
+            </div>
+
+            <div>
+                <strong>Gender:</strong>
+                ${patient.gender || "Not provided"}
+            </div>
+
+            <div>
+                <strong>Diagnosis:</strong>
+                ${patient.disease || "Not diagnosed yet"}
+            </div>
+
+        </div>
+
+    `;
+
+    box.style.display = "block";
+}
+
+function showBillingPatientDetails() {
+
+    const patientId =
+        Number(
+            document.getElementById(
+                "billPatient"
+            ).value
+        );
+
+
+    const box =
+        document.getElementById(
+            "billingPatientDetails"
+        );
+
+    const info =
+        document.getElementById(
+            "billingPatientInfo"
+        );
+
+
+    if (!patientId) {
+
+        box.style.display = "none";
+
+        return;
+    }
+
+
+    const patient =
+        patients.find(
+            p => Number(p.id) === patientId
+        );
+
+
+    if (!patient) {
+
+        box.style.display = "none";
+
+        return;
+    }
+
+
+    info.innerHTML = `
+
+        <div style="
+            display:grid;
+            grid-template-columns:
+                repeat(2, 1fr);
+            gap:0.7rem;
+        ">
+
+            <div>
+                <strong>Name:</strong>
+                ${patient.name}
+            </div>
+
+            <div>
+                <strong>Age:</strong>
+                ${patient.age || "Not provided"}
+            </div>
+
+            <div>
+                <strong>Gender:</strong>
+                ${patient.gender || "Not provided"}
+            </div>
+
+            <div>
+                <strong>Diagnosis:</strong>
+                ${patient.disease || "Not diagnosed yet"}
+            </div>
+
+        </div>
+
+    `;
+
+    box.style.display = "block";
+}
+
+function loadDoctorBillingPatients() {
+
+    const select =
+        document.getElementById(
+            "doctorBillPatient"
+        );
+
+    if (!select) return;
+
+    select.innerHTML =
+        '<option value="">Select Patient</option>' +
+
+        patients.map(p => `
+
+            <option value="${p.id}">
+                ${p.name}
+            </option>
+
+        `).join("");
+}
+
+async function viewPatientHistory(patientId) {
+
+    // Show loading immediately
+      showLoading("Loading Patient History...", 1600);
+
+    try {
+
+    if (!patientId && currentUser && currentUser.role === "patient") {
+      patientId = currentUser.patient_id;
+    }
+
+    if (!patientId) {
+      throw new Error("Patient profile is not linked to this account");
+    }
+
+        const response = await authFetch(
+            `http://localhost:5000/api/patients/${patientId}/history`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Failed to fetch patient history"
+            );
+        }
+
+        const historySection =
+            document.getElementById("patientHistory");
+
+        historySection.style.display = "block";
+
+        document.querySelectorAll('.nav-btn')
+            .forEach(b => b.classList.remove('active'));
+
+        // =========================
+        // PATIENT DETAILS
+        // =========================
+
+        if (data.patient) {
+
+            document.getElementById("historyPatient").innerHTML = `
+                <div class="history-info-grid">
+
+                    <div class="history-info-item">
+                        <span class="history-label">Full Name</span>
+                        <span class="history-value">
+                            ${data.patient.name}
+                        </span>
+                    </div>
+
+                    <div class="history-info-item">
+                        <span class="history-label">Age</span>
+                        <span class="history-value">
+                            ${data.patient.age || "Not Provided"} Years
+                        </span>
+                    </div>
+
+                    <div class="history-info-item">
+                        <span class="history-label">Gender</span>
+                        <span class="history-value">
+                            ${data.patient.gender || "Not Provided"}
+                        </span>
+                    </div>
+
+                    <div class="history-info-item">
+                        <span class="history-label">Diagnosis</span>
+                        <span class="history-value">
+                            ${data.patient.disease || "Not diagnosed yet"}
+                        </span>
+                    </div>
+
+                </div>
+            `;
+
+        } else {
+
+            document.getElementById("historyPatient").innerHTML =
+                "<p>No patient details found.</p>";
+        }
+
+        // =========================
+        // APPOINTMENT HISTORY
+        // =========================
+
+        if (data.appointments && data.appointments.length > 0) {
+
+            document.getElementById("historyAppointments").innerHTML =
+                data.appointments.map(a => {
+
+                    const appointmentDate =
+                        new Date(a.appointment_date)
+                        .toLocaleDateString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric'
+                        });
+
+                    return `
+                        <div class="history-appointment-card">
+
+                            <div class="history-appointment-grid">
+
+                                <div class="history-appointment-item">
+                                  <span>Appointment</span>
+                                  <span>#${a.id}</span>
+                                </div>
+
+                                <div class="history-appointment-item">
+                                    <span>Doctor</span>
+                                    <span>${a.doctor_name}</span>
+                                </div>
+
+                                <div class="history-appointment-item">
+                                    <span>Date</span>
+                                    <span>${appointmentDate}</span>
+                                </div>
+
+                                <div class="history-appointment-item">
+                                    <span>Time</span>
+                                    <span>${a.appointment_time}</span>
+                                </div>
+
+                                <div class="history-appointment-item">
+                                    <span>Status</span>
+                                    <span class="history-status">
+                                        ${a.status}
+                                    </span>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    `;
+
+                }).join('');
+
+        } else {
+
+            document.getElementById("historyAppointments").innerHTML =
+                "<p>No appointments found.</p>";
+        }
+
+        // =========================
+        // BILLING HISTORY
+        // =========================
+
+        if (data.bills && data.bills.length > 0) {
+
+            document.getElementById("historyBills").innerHTML =
+                data.bills.map(b => `
+
+                    <div class="history-bill-card">
+
+                        <div class="history-bill-row">
+                            <span>Consultation Fee</span>
+                            <span>₹${b.consultation_fee}</span>
+                        </div>
+
+                        <div class="history-bill-row">
+                            <span>Medicine Fee</span>
+                            <span>₹${b.medicine_fee}</span>
+                        </div>
+
+                        <div class="history-bill-row">
+                            <span>Lab Test Fee</span>
+                            <span>₹${b.test_fee}</span>
+                        </div>
+
+                        <div class="history-bill-row history-total">
+                            <span>Total Amount</span>
+                            <span>₹${b.total_amount}</span>
+                        </div>
+
+                        <div class="history-bill-row">
+                          <span>Payment Status</span>
+                          <span class="history-status ${b.payment_status === 'Paid' ? 'history-status-paid' : 'history-status-unpaid'}">
+                            ${b.payment_status || "Unpaid"}
+                          </span>
+                        </div>
+
+                        <div class="history-bill-row">
+                          <span>Generated</span>
+                          <span>
+                            ${b.created_at
+                              ? new Date(b.created_at).toLocaleDateString('en-IN', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric'
+                              })
+                              : "Not available"}
+                          </span>
+                        </div>
+
+                        ${b.paid_at ? `
+                          <div class="history-bill-row">
+                            <span>Paid On</span>
+                            <span>
+                              ${new Date(b.paid_at).toLocaleDateString('en-IN', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric'
+                              })}
+                            </span>
+                          </div>
+                        ` : ""}
+
+                    </div>
+
+                `).join('');
+
+        } else {
+
+            document.getElementById("historyBills").innerHTML =
+                "<p>No bills found.</p>";
+        }
+
+        // Scroll to history
+        historySection.scrollIntoView({
+            behavior: "smooth"
+        });
+
+    } catch (error) {
+
+      console.error(error);
+
+      // Hide loading if an error occurs
+      document.getElementById("loadingOverlay").style.display = "none";
+
+      showToast("❌ " + (error.message || "Cannot connect to backend"));
+    }  finally {
+      hideLoading();
+    }
+}
+
+function loadHistoryPatients() {
+
+  const select = document.getElementById('historyPatientSelect');
+
+  if (!select) return;
+
+  select.innerHTML =
+    '<option value="">Select Patient</option>' +
+    patients.map(p => `
+      <option value="${p.id}">
+        ${p.name}
+      </option>
+    `).join('');
+}
+
+function openHistory(btn) {
+
+    if (!currentUser) {
+        showToast("❌ Please login first");
+        return;
+    }
+
+    // Open History section
+    show('patientHistory', btn);
+
+    const selector =
+        document.getElementById("historyPatientSelector");
+
+    const patientSelect =
+        document.getElementById("historyPatientSelect");
+
+    if (!selector || !patientSelect) {
+        console.error("History selector elements not found");
+        return;
+    }
+
+    // =====================================
+    // PATIENT
+    // =====================================
+
+    if (currentUser.role === "patient") {
+
+        // Patient should NOT select another patient
+        selector.style.display = "none";
+
+        if (!currentUser.patient_id) {
+            showToast("❌ Patient profile is not linked");
+            return;
+        }
+
+        // Automatically show ONLY own history
+        viewPatientHistory(currentUser.patient_id);
+
+        return;
+    }
+
+    // =====================================
+    // ADMIN / DOCTOR
+    // =====================================
+
+    selector.style.display = "block";
+
+    // Always reset selection
+    patientSelect.innerHTML =
+        '<option value="">Select Patient</option>';
+
+    // Add all available patients
+    if (patients && patients.length > 0) {
+
+        patientSelect.innerHTML +=
+            patients.map(p => `
+                <option value="${p.id}">
+                    ${p.name}
+                </option>
+            `).join("");
+
+    }
+
+    // Clear old history content
+    document.getElementById("historyPatient").innerHTML =
+        "<p>Select a patient to view details.</p>";
+
+    document.getElementById("historyAppointments").innerHTML =
+        "<p>No patient selected.</p>";
+
+    document.getElementById("historyBills").innerHTML =
+        "<p>No patient selected.</p>";
+}
+
+function loadSelectedPatientHistory() {
+
+    if (!currentUser) {
+        showToast("❌ Please login first");
+        return;
+    }
+
+    // =====================================
+    // PATIENT
+    // =====================================
+
+    if (currentUser.role === "patient") {
+
+        if (!currentUser.patient_id) {
+            showToast("❌ Patient profile is not linked");
+            return;
+        }
+
+        viewPatientHistory(currentUser.patient_id);
+        return;
+    }
+
+    // =====================================
+    // ADMIN / DOCTOR
+    // =====================================
+
+    const select =
+        document.getElementById("historyPatientSelect");
+
+    if (!select) {
+        console.error("History patient selector not found");
+        return;
+    }
+
+    const patientId = select.value;
+
+    if (!patientId) {
+
+        showToast("⚠️ Please select a patient");
+
+        return;
+    }
+
+    viewPatientHistory(patientId);
+}
+
+function openHistoryForCurrentUser() {
+
+  if (!currentUser) {
+    return;
+  }
+
+  // ===============================
+  // PATIENT
+  // ===============================
+
+  if (currentUser.role === "patient") {
+
+    const selector =
+      document.getElementById(
+        "historyPatientSelector"
+      );
+
+    if (selector) {
+      selector.style.display = "none";
+    }
+
+    viewPatientHistory(
+      currentUser.patient_id
+    );
+
+    return;
+  }
+
+  // ===============================
+  // ADMIN / DOCTOR
+  // ===============================
+
+  const selector =
+    document.getElementById(
+      "historyPatientSelector"
+    );
+
+  if (selector) {
+    selector.style.display = "block";
+  }
+}
+
+function openMap(place) {
+  window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place),'_blank');
+}
+
+setInterval(()=>{
+  const el=document.getElementById('time');
+  if(el) el.textContent=new Date().toLocaleTimeString();
+},1000);
+
+function darkMode() {
+  document.body.classList.toggle('light-mode');
+  showToast('🌙 Theme toggled');
+}
+
+function showLoading(
+    message = "Loading",
+    duration = 1600
+) {
+    const overlay =
+        document.getElementById("loadingOverlay");
+    const loadingMessage =
+        document.getElementById("loadingMessage");
+    if (!overlay) return;
+    if (loadingMessage) {
+        loadingMessage.textContent = message;
+    }
+    overlay.style.display = "flex";
+    // Restart animation every time
+    overlay.classList.remove("loading-active");
+    void overlay.offsetWidth;
+    overlay.classList.add("loading-active");
+
+    if (duration > 0) {
+        setTimeout(() => {
+            overlay.style.display = "none";
+        }, duration);
+    }
+}
+
+function hideLoading() {
+  const overlay = document.getElementById("loadingOverlay");
+  if (overlay) {
+      overlay.style.display = "none";
+  }
+}
+
+async function loadDashboard() {
+
+  try {
+
+    const response = await authFetch(
+      'http://localhost:5000/api/dashboard'
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error('Dashboard API error:', data);
+      return;
+    }
+
+    // =========================
+    // SUMMARY CARDS
+    // =========================
+
+    document.getElementById('pCount').textContent =
+      data.totalPatients;
+
+    document.getElementById('dCount').textContent =
+      data.totalDoctors;
+
+    // Today's appointments
+    document.getElementById('aCount').textContent =
+      data.todayAppointments;
+
+    // Upcoming appointments
+    document.getElementById('upcomingCount').textContent =
+      data.upcomingAppointments;
+
+    const upcomingLabel = document.getElementById('upcomingCountLabel');
+    if (upcomingLabel) {
+      upcomingLabel.textContent =
+        `${data.upcomingAppointments} Upcoming`;
+    }
+
+    // Total revenue
+    document.getElementById('totalRev').textContent =
+      Number(data.totalRevenue).toLocaleString('en-IN');
+
+
+    // =========================
+    // UPCOMING APPOINTMENT TABLE
+    // =========================
+
+    const table =
+      document.getElementById('upcomingAppointmentList');
+
+    if (!data.upcomingAppointmentList ||
+        data.upcomingAppointmentList.length === 0) {
+
+      table.innerHTML = `
+        <tr>
+          <td colspan="5"
+              style="
+                text-align:center;
+                padding:2rem;
+                color:var(--muted);
+              ">
+            📅 No upcoming appointments
+          </td>
+        </tr>
+      `;
+
+      return;
+    }
+
+    table.innerHTML =
+      data.upcomingAppointmentList.map(a => {
+
+        const date = new Date(
+          a.appointment_date
+        ).toLocaleDateString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        });
+
+        return `
+          <tr>
+
+            <td style="padding:0.8rem;">
+              <strong>${a.patient_name}</strong>
+            </td>
+
+            <td style="padding:0.8rem;">
+              ${a.doctor_name}
+            </td>
+
+            <td style="padding:0.8rem;">
+              ${date}
+            </td>
+
+            <td style="padding:0.8rem;">
+              ${a.appointment_time}
+            </td>
+
+            <td style="padding:0.8rem;">
+              <span class="badge badge-teal">
+                ${a.status}
+              </span>
+            </td>
+
+          </tr>
+        `;
+
+      }).join('');
+
+  } catch (error) {
+
+    console.error(
+      'Dashboard connection error:',
+      error
+    );
+
+  }
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && document.getElementById('loginPage').style.display!=='none') login();
+});
+
+checkLogin();
+</script>
+<!-- MEDICORE LOADING OVERLAY -->
+<div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-box">
+        <!-- Animated Logo -->
+        <div class="loading-logo-wrapper">
+            <div class="loading-logo-glow"></div>
+
+            <div class="loading-logo">
+                🏥
+            </div>
+        </div>
+        <!-- Brand -->
+        <h2 class="loading-title">
+            MediCore
+        </h2>
+        <p class="loading-subtitle">
+            CITY HOSPITAL
+        </p>
+        <!-- Status -->
+        <div class="loading-status">
+            <span id="loadingMessage">
+                Loading
+            </span>
+            <span class="loading-dots">
+                <span>.</span>
+                <span>.</span>
+                <span>.</span>
+            </span>
+        </div>
+        <!-- Progress Ring -->
+        <div class="loading-progress">
+            <div class="loading-ring"></div>
+            <div class="loading-ring-inner">
+                +
+            </div>
+        </div>
+        <p class="loading-secure">
+            Secure Hospital Management System
+        </p>
+    </div>
+</div>
+
+<!-- =========================================
+     PATIENT PAYMENT METHOD MODAL
+     ========================================= -->
+
+<div id="paymentMethodModal" class="payment-modal">
+
+    <div class="payment-modal-box">
+
+        <button
+            class="payment-close"
+            onclick="closePaymentMethod()">
+            ×
+        </button>
+
+        <div class="payment-modal-icon">
+            💳
+        </div>
+
+        <h2>Pay Your Bill</h2>
+
+        <p class="payment-modal-subtitle">
+            Choose your preferred payment method
+        </p>
+
+        <div class="payment-amount">
+            <span>Amount to Pay</span>
+            <strong id="paymentAmount">₹0.00</strong>
+        </div>
+
+        <!-- Payment Methods -->
+
+        <div class="payment-methods">
+
+            <button
+                type="button"
+                class="payment-method active"
+                onclick="selectPaymentMethod('UPI', this)">
+
+                <span class="payment-method-icon">📱</span>
+
+                <span>
+                    <strong>UPI</strong>
+                    <small>Pay using UPI ID</small>
+                </span>
+
+                <span class="payment-radio">●</span>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="payment-method"
+                onclick="selectPaymentMethod('PhonePe', this)">
+
+                <span class="payment-method-icon">💜</span>
+
+                <span>
+                    <strong>PhonePe</strong>
+                    <small>Simulated PhonePe payment</small>
+                </span>
+
+                <span class="payment-radio">○</span>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="payment-method"
+                onclick="selectPaymentMethod('Google Pay', this)">
+
+                <span class="payment-method-icon">🟢</span>
+
+                <span>
+                    <strong>Google Pay</strong>
+                    <small>Simulated Google Pay payment</small>
+                </span>
+
+                <span class="payment-radio">○</span>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="payment-method"
+                onclick="selectPaymentMethod('Card', this)">
+
+                <span class="payment-method-icon">💳</span>
+
+                <span>
+                    <strong>Card</strong>
+                    <small>Credit / Debit Card</small>
+                </span>
+
+                <span class="payment-radio">○</span>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="payment-method"
+                onclick="selectPaymentMethod('Net Banking', this)">
+
+                <span class="payment-method-icon">🏦</span>
+
+                <span>
+                    <strong>Net Banking</strong>
+                    <small>Simulated bank payment</small>
+                </span>
+
+                <span class="payment-radio">○</span>
+
+            </button>
+
+        </div>
+
+
+        <!-- Payment Details -->
+
+        <div id="paymentDetails" class="payment-details">
+
+            <label>
+                UPI ID
+            </label>
+
+            <input
+                type="text"
+                id="upiId"
+                placeholder="example@upi"
+                autocomplete="off">
+
+            <small class="payment-demo-note">
+                Demo payment only — no real banking details required.
+            </small>
+
+        </div>
+
+
+        <button
+            class="payment-continue-btn"
+            onclick="continuePayment()">
+
+            Continue →
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================
+     PAYMENT CONFIRMATION MODAL
+     ========================================= -->
+
+<div id="paymentConfirmModal" class="payment-modal">
+
+    <div class="payment-modal-box confirmation-box">
+
+        <button
+            class="payment-close"
+            onclick="closePaymentConfirmation()">
+            ×
+        </button>
+
+        <div class="confirmation-icon">
+            ✓
+        </div>
+
+        <h2>Confirm Payment</h2>
+
+        <p class="payment-modal-subtitle">
+            Please review your payment details
+        </p>
+
+
+        <div class="confirmation-details">
+
+            <div>
+                <span>Bill Amount</span>
+                <strong id="confirmAmount">
+                    ₹0.00
+                </strong>
+            </div>
+
+            <div>
+                <span>Payment Method</span>
+                <strong id="confirmMethod">
+                    UPI
+                </strong>
+            </div>
+
+            <div>
+                <span>Payment Details</span>
+                <strong id="confirmDetails">
+                    —
+                </strong>
+            </div>
+
+        </div>
+
+
+        <p class="confirmation-question">
+            Are you sure you want to proceed with this payment?
+        </p>
+
+
+        <div class="confirmation-buttons">
+
+            <button
+                class="cancel-payment-btn"
+                onclick="closePaymentConfirmation()">
+
+                Cancel
+
+            </button>
+
+            <button
+                class="confirm-payment-btn"
+                onclick="confirmPayment()">
+
+                💳 Pay <span id="confirmPayAmount">₹0</span>
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+</body>
+</html>
